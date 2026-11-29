@@ -21,16 +21,18 @@ if (botao && rotulo) {
     try {
       await navigator.clipboard.writeText(email);
       botao.dataset.copiado = "true";
-      trocar("copiado");
+      trocar("Copiado");
     } catch {
       // Sem permissão de área de transferência: mostra o e-mail para
       // copiar à mão, e por mais tempo.
       trocar(email);
+      botao.dataset.fallback = "true";
       espera = 4000;
     }
     window.clearTimeout(voltar);
     voltar = window.setTimeout(() => {
       delete botao.dataset.copiado;
+      delete botao.dataset.fallback;
       trocar(textoOriginal);
     }, espera);
   });

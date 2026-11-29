@@ -1,0 +1,316 @@
+---
+// One small scene per service, printed on a pastel panel. Each reacts when
+// its card is hovered: the agents hop, the layers spread, the spark turns,
+// the steam rises.
+import Critter from "./Critter.astro";
+import { blob, sketchCircle, sketchLine, sketchPolygon, sketchRect, sparkle, star } from "./sketch";
+
+interface Props {
+  name: "agents" | "infrastructure" | "product" | "routine";
+}
+
+const { name } = Astro.props;
+
+const titles = {
+  agents: "Ilustração: três agentes lado a lado, ligados por uma linha tracejada, prontos para dividir o trabalho.",
+  infrastructure: "Ilustração: três camadas empilhadas com uma engrenagem girando em cima.",
+  product: "Ilustração: a janela de um aplicativo com uma estrela de brilho no canto e um cursor.",
+  routine: "Ilustração: uma caneca com vapor ao lado de um relógio.",
+};
+
+// agents
+const teamLink = sketchLine([[62, 62], [100, 40], [132, 52], [170, 36], [204, 60]], { seed: 201, jitter: 1.5 });
+const agentsGround = sketchLine([[24, 122], [130, 120], [236, 122]], { seed: 202, jitter: 1 });
+
+// infrastructure
+const slabs = [
+  { y: 102, fill: "butter", seed: 211 },
+  { y: 78, fill: "peach", seed: 214 },
+  { y: 54, fill: "lilac", seed: 217 },
+].map((slab) => ({
+  ...slab,
+  shape: sketchRect(56, slab.y, 148, 20, { seed: slab.seed, radius: 7, jitter: 1.4 }),
+  outline: sketchRect(56, slab.y, 148, 20, { seed: slab.seed + 1, radius: 7, jitter: 1 }),
+}));
+const gearCenter = { x: 186, y: 38 };
+const gearTeeth = Array.from({ length: 8 }, (_, index) => {
+  const angle = (index / 8) * Math.PI * 2;
+  return sketchLine(
+    [
+      [gearCenter.x + Math.cos(angle) * 15, gearCenter.y + Math.sin(angle) * 15],
+      [gearCenter.x + Math.cos(angle) * 21, gearCenter.y + Math.sin(angle) * 21],
+    ],
+    { seed: 220 + index, jitter: 0.4, steps: 1 }
+  );
+});
+const gearBody = sketchCircle(gearCenter.x, gearCenter.y, 15, { seed: 230, overshoot: 0.1 });
+const gearFill = blob(gearCenter.x, gearCenter.y, 15, { seed: 231, wobble: 0.06 });
+const gearHub = sketchCircle(gearCenter.x, gearCenter.y, 5, { seed: 232, overshoot: 0.25 });
+
+// product
+const windowShape = sketchRect(52, 24, 156, 104, { seed: 241, radius: 12, jitter: 1.6 });
+const windowOutline = sketchRect(52, 24, 156, 104, { seed: 242, radius: 12, jitter: 1.2 });
+const titleBar = sketchLine([[54, 42], [130, 41], [206, 42]], { seed: 243, jitter: 0.6 });
+const textLines = [
+  sketchLine([[68, 60], [168, 60]], { seed: 244, jitter: 0.8 }),
+  sketchLine([[68, 74], [150, 74]], { seed: 245, jitter: 0.8 }),
+  sketchLine([[68, 88], [176, 88]], { seed: 246, jitter: 0.8 }),
+];
+const buttonShape = sketchRect(68, 102, 50, 14, { seed: 247, radius: 7, jitter: 0.8 });
+const cursor = "M150 98 L150 118 L155 113 L159 122 L163 120 L159 111 L166 111 Z";
+
+// routine
+const mugCorners = [[66, 72], [126, 72], [120, 126], [72, 126]] as const;
+const mugShape = sketchPolygon(mugCorners, { seed: 251, jitter: 1.4 });
+const mugOutline = sketchPolygon(mugCorners, { seed: 252, jitter: 1.1 });
+const mugHandle = sketchLine([[124, 84], [140, 84], [142, 104], [121, 110]], { seed: 253, jitter: 1, steps: 1 });
+const steam = [
+  sketchLine([[84, 62], [80, 52], [88, 42], [84, 30]], { seed: 254, jitter: 0.8, steps: 1 }),
+  sketchLine([[104, 62], [100, 50], [108, 40], [104, 26]], { seed: 255, jitter: 0.8, steps: 1 }),
+];
+const clockCenter = { x: 190, y: 72 };
+const clockFill = blob(clockCenter.x, clockCenter.y, 32, { seed: 256, wobble: 0.08 });
+const clockOutline = sketchCircle(clockCenter.x, clockCenter.y, 32, { seed: 257, overshoot: 0.14 });
+const saucer = sketchLine([[54, 128], [96, 131], [140, 128]], { seed: 258, jitter: 0.8, steps: 1 });
+const clockTicks = [0, 1, 2, 3].map((index) => {
+  const angle = (index / 4) * Math.PI * 2 - Math.PI / 2;
+  return sketchLine(
+    [
+      [clockCenter.x + Math.cos(angle) * 24, clockCenter.y + Math.sin(angle) * 24],
+      [clockCenter.x + Math.cos(angle) * 28, clockCenter.y + Math.sin(angle) * 28],
+    ],
+    { seed: 260 + index, jitter: 0.3, steps: 1 }
+  );
+});
+---
+
+<svg class:list={["illo", "service-illo", `service-illo-${name}`]} viewBox="18 10 228 132" role="img" aria-label={titles[name]} data-illustration>
+  {
+    name === "agents" && (
+      <>
+        <path class="ink ink-thin ink-dashed team-link" d={teamLink}></path>
+        <path class="ink draw" d={agentsGround} pathLength="1"></path>
+        <Critter x={62} y={98} scale={1.15} fill="peach" seed={301} class="hopper hopper-0" />
+        <Critter x={132} y={94} scale={1.25} fill="card" seed={302} class="hopper hopper-1" look={-1} />
+        <Critter x={202} y={98} scale={1.15} fill="sky" seed={303} class="hopper hopper-2" look={-1} />
+        <path class="ink ink-thin sparkle-mark" d={sparkle(236, 34, 7)}></path>
+      </>
+    )
+  }
+  {
+    name === "infrastructure" && (
+      <>
+        {slabs.map((slab, index) => (
+          <g class={`slab slab-${index}`}>
+            <path class={`print fill-${slab.fill}`} d={slab.shape} transform="translate(4 3)"></path>
+            <path class="ink draw" d={slab.outline} pathLength="1" style={`--d: ${(index * 0.15).toFixed(2)}s`}></path>
+          </g>
+        ))}
+        {[92, 130, 168].map((x, index) => (
+          <circle class="fill-accent layer-signal" cx={x} cy="122" r="2.6" style={`--delay: ${index * -0.9}s`}></circle>
+        ))}
+        <g class="gear">
+          <path class="print fill-card" d={gearFill}></path>
+          {gearTeeth.map((tooth) => (
+            <path class="ink" d={tooth}></path>
+          ))}
+          <path class="ink draw" d={gearBody} pathLength="1" style="--d: 0.4s"></path>
+          <path class="ink ink-thin" d={gearHub}></path>
+        </g>
+      </>
+    )
+  }
+  {
+    name === "product" && (
+      <>
+        <path class="print fill-card" d={windowShape} transform="translate(5 4)"></path>
+        <path class="ink draw" d={windowOutline} pathLength="1"></path>
+        <path class="ink ink-thin draw" d={titleBar} pathLength="1" style="--d: 0.3s"></path>
+        {[64, 74, 84].map((x) => (
+          <circle class="fill-ink" cx={x} cy="33" r="2.2"></circle>
+        ))}
+        {textLines.map((line, index) => (
+          <path class="ink ink-thin draw" d={line} pathLength="1" style={`--d: ${(0.5 + index * 0.15).toFixed(2)}s`}></path>
+        ))}
+        <path class="ink ink-thin draw fill-lilac" d={buttonShape} pathLength="1" style="--d: 0.9s"></path>
+        <g class="cursor">
+          <path class="fill-card" d={cursor}></path>
+          <path class="ink ink-thin" d={cursor}></path>
+        </g>
+        <g class="spark">
+          <path class="print fill-butter" d={star(206, 28, 22)} transform="translate(3 3)"></path>
+          <path class="ink draw" d={star(206, 28, 22)} pathLength="1" style="--d: 0.6s"></path>
+        </g>
+      </>
+    )
+  }
+  {
+    name === "routine" && (
+      <>
+        <path class="print fill-sky" d={clockFill} transform="translate(4 3)"></path>
+        <path class="ink draw" d={clockOutline} pathLength="1"></path>
+        {clockTicks.map((tick) => (
+          <path class="ink ink-thin" d={tick}></path>
+        ))}
+        <g class="clock-hand clock-hand-long">
+          <path class="ink" d={`M${clockCenter.x} ${clockCenter.y} L${clockCenter.x} ${clockCenter.y - 22}`}></path>
+        </g>
+        <g class="clock-hand clock-hand-short">
+          <path class="ink" d={`M${clockCenter.x} ${clockCenter.y} L${clockCenter.x + 13} ${clockCenter.y + 4}`}></path>
+        </g>
+        <circle class="fill-ink" cx={clockCenter.x} cy={clockCenter.y} r="3"></circle>
+        <g class="mug">
+          <path class="print fill-lilac" d={mugShape} transform="translate(4 3)"></path>
+          <path class="ink draw" d={mugOutline} pathLength="1" style="--d: 0.2s"></path>
+          <path class="ink draw" d={mugHandle} pathLength="1" style="--d: 0.5s"></path>
+        </g>
+        {steam.map((line, index) => (
+          <path class={`ink ink-thin steam steam-${index}`} d={line}></path>
+        ))}
+        <path class="ink draw" d={saucer} pathLength="1" style="--d: 0.7s"></path>
+      </>
+    )
+  }
+</svg>
+
+<style is:global>
+  .service-illo .sparkle-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 5s ease-in-out infinite;
+  }
+
+  /* Agents: one hop each, in turn, then a rest */
+  .service-illo-agents .hopper {
+    animation: hop 3.6s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+  }
+
+  .service-illo-agents .hopper-1 {
+    animation-delay: 0.3s;
+  }
+
+  .service-illo-agents .hopper-2 {
+    animation-delay: 0.6s;
+  }
+
+  .service-illo-agents .team-link {
+    animation: dash-flow 6s linear infinite;
+  }
+
+  @keyframes hop {
+    0%,
+    24%,
+    100% {
+      transform: translateY(0);
+    }
+    10% {
+      transform: translateY(-9px);
+    }
+  }
+
+  /* Infrastructure: the gear turns, signals run along the base */
+  .service-illo-infrastructure .gear {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: slow-turn 14s linear infinite;
+  }
+
+  .service-illo-infrastructure .slab {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .service-illo-infrastructure .layer-signal {
+    animation: signal-run 2.7s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  @keyframes signal-run {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translateX(-12px);
+    }
+    50% {
+      opacity: 1;
+      transform: translateX(12px);
+    }
+  }
+
+  /* Product: the cursor drifts, the spark breathes */
+  .service-illo-product .cursor {
+    animation: float 4.4s ease-in-out infinite;
+  }
+
+  .service-illo-product .spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Routine: steam rises, the long hand keeps time */
+  .service-illo-routine .steam {
+    opacity: 0;
+    animation: steam-rise 3.8s ease-in-out infinite;
+  }
+
+  .service-illo-routine .steam-1 {
+    animation-delay: 1.9s;
+  }
+
+  .service-illo-routine .clock-hand {
+    transform-origin: 190px 72px;
+  }
+
+  .service-illo-routine .clock-hand-long {
+    animation: slow-turn 24s linear infinite;
+  }
+
+  .service-illo-routine .mug {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes steam-rise {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    35% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Hover on the card: each scene answers in its own way */
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover .service-illo-infrastructure .slab-2 {
+      transform: translateY(-7px);
+    }
+
+    .service:hover .service-illo-infrastructure .slab-1 {
+      transform: translateY(-3px);
+    }
+
+    .service:hover .service-illo-product .spark {
+      transform: rotate(45deg) scale(1.12);
+    }
+
+    .service:hover .service-illo-routine .mug {
+      transform: rotate(-4deg);
+    }
+
+    .service:hover .service-illo-agents .critter-eye {
+      transform: translateY(-1.5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-illo .steam {
+      opacity: 0.8;
+    }
+  }
+</style>

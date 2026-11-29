@@ -1,0 +1,121 @@
+---
+// A small doodle above the title of each text page, chosen by route.
+import Critter from "./Critter.astro";
+import { blob, sketchCircle, sketchLine, sketchRect, sparkle } from "./sketch";
+
+interface Props {
+  route: string;
+}
+
+const { route } = Astro.props;
+const variant =
+  route === "/sobre" ? "about" : route === "/contato" ? "contact" : route === "/404" ? "lost" : route === "/privacidade" ? "privacy" : "build";
+
+const orb = blob(70, 52, 38, { seed: 501, wobble: 0.22 });
+const ground = sketchLine([[8, 86], [90, 84], [172, 86]], { seed: 502, jitter: 0.8 });
+const sprout = sketchLine([[0, -16], [-2, -26], [2, -34]], { seed: 503, jitter: 0.4, steps: 1 });
+const sproutLeaf = blob(9, -36, 7, { seed: 504, squash: 0.5, rotate: -0.6, points: 6 });
+const envelope = sketchRect(86, 30, 64, 46, { seed: 505, radius: 5, jitter: 1 });
+const envelopeFill = sketchRect(86, 30, 64, 46, { seed: 506, radius: 5, jitter: 1.4 });
+const envelopeFlap = sketchLine([[88, 32], [118, 56], [148, 32]], { seed: 507, jitter: 0.6, steps: 1 });
+const question = sketchLine([[120, 34], [124, 24], [136, 24], [138, 36], [128, 44], [128, 52]], { seed: 508, jitter: 0.5, steps: 1 });
+const lockBody = sketchRect(100, 46, 40, 34, { seed: 509, radius: 6, jitter: 1 });
+const lockFill = sketchRect(100, 46, 40, 34, { seed: 510, radius: 6, jitter: 1.4 });
+const lockShackle = sketchLine([[108, 46], [108, 32], [120, 24], [132, 32], [132, 46]], { seed: 511, jitter: 0.5, steps: 1 });
+const bracketLeft = sketchLine([[112, 34], [100, 50], [112, 66]], { seed: 512, jitter: 0.5, steps: 1 });
+const bracketRight = sketchLine([[136, 34], [148, 50], [136, 66]], { seed: 513, jitter: 0.5, steps: 1 });
+const keyhole = sketchCircle(120, 60, 4, { seed: 514, overshoot: 0.3 });
+---
+
+<svg class="illo page-doodle" viewBox="0 0 180 96" aria-hidden="true" data-illustration>
+  <path class={`orb fill-${variant === "contact" ? "peach" : variant === "lost" ? "sky" : variant === "privacy" ? "mint" : "lilac"}`} d={orb}></path>
+  <path class="ink ink-thin draw" d={ground} pathLength="1"></path>
+  <g class="doodle-critter">
+    <Critter x={52} y={64} scale={1} fill={variant === "about" ? "butter" : "card"} seed={520} look={variant === "lost" ? -1 : 1} antenna={variant !== "about"} />
+    {
+      variant === "about" && (
+        <g transform="translate(52 64)">
+          <g class="sprout">
+            <path class="ink ink-thin draw" d={sprout} pathLength="1" style="--d: 0.6s"></path>
+            <path class="print fill-mint" d={sproutLeaf} transform="translate(1.5 1)"></path>
+            <path class="ink ink-thin draw" d={sproutLeaf} pathLength="1" style="--d: 0.8s"></path>
+          </g>
+        </g>
+      )
+    }
+  </g>
+  {
+    variant === "about" && (
+      <path class="ink ink-thin sparkle-mark" d={sparkle(118, 34, 9)}></path>
+    )
+  }
+  {
+    variant === "contact" && (
+      <g class="doodle-float">
+        <path class="print fill-card" d={envelopeFill} transform="translate(3 3)"></path>
+        <path class="ink draw" d={envelope} pathLength="1" style="--d: 0.3s"></path>
+        <path class="ink ink-thin draw" d={envelopeFlap} pathLength="1" style="--d: 0.7s"></path>
+      </g>
+    )
+  }
+  {
+    variant === "lost" && (
+      <g class="doodle-float">
+        <path class="ink draw" d={question} pathLength="1" style="--d: 0.4s"></path>
+        <circle class="fill-ink" cx="128" cy="62" r="2.6"></circle>
+      </g>
+    )
+  }
+  {
+    variant === "privacy" && (
+      <g class="doodle-float">
+        <path class="ink draw" d={lockShackle} pathLength="1" style="--d: 0.3s"></path>
+        <path class="print fill-butter" d={lockFill} transform="translate(3 3)"></path>
+        <path class="ink draw" d={lockBody} pathLength="1" style="--d: 0.5s"></path>
+        <path class="ink ink-thin" d={keyhole}></path>
+      </g>
+    )
+  }
+  {
+    variant === "build" && (
+      <g class="doodle-float">
+        <path class="ink draw" d={bracketLeft} pathLength="1" style="--d: 0.3s"></path>
+        <path class="ink draw" d={bracketRight} pathLength="1" style="--d: 0.45s"></path>
+        <path class="ink ink-thin sparkle-mark" d={sparkle(124, 50, 6)}></path>
+      </g>
+    )
+  }
+</svg>
+
+<style is:global>
+  .page-doodle {
+    width: 11.25rem;
+    max-width: 100%;
+  }
+
+  .page-doodle .orb {
+    opacity: 0.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: orb-drift 16s ease-in-out infinite alternate;
+  }
+
+  .page-doodle .doodle-float {
+    animation: float 5s ease-in-out infinite;
+  }
+
+  .page-doodle .doodle-critter {
+    animation: float 6s ease-in-out -2s infinite;
+  }
+
+  .page-doodle .sprout {
+    transform-origin: 0 -16px;
+    animation: sway 5s ease-in-out infinite;
+  }
+
+  .page-doodle .sparkle-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 4.6s ease-in-out infinite;
+  }
+</style>

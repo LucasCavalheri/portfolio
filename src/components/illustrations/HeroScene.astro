@@ -1,0 +1,264 @@
+---
+// Opening illustration: a calm, watchful orchestrator (a printed circle with
+// one eye) while small agents walk the ground line carrying work to a tray of
+// finished tasks. Under the ground, the infrastructure: layered strata fed by
+// roots, with signal drops running down. A plant grows on the left.
+import Critter from "./Critter.astro";
+import { blob, sketchCircle, sketchLine, sketchPolygon, sketchRect, sparkle } from "./sketch";
+
+const ground = sketchLine([[16, 292], [140, 290], [270, 293], [400, 289], [504, 292]], { seed: 11, jitter: 1.2 });
+const strataTop = sketchRect(40, 300, 440, 25, { seed: 12, radius: 12, jitter: 1.6 });
+const strataBottom = sketchRect(86, 331, 348, 21, { seed: 13, radius: 10, jitter: 1.6 });
+const strataTopLine = sketchLine([[44, 326], [250, 324], [476, 325]], { seed: 14, jitter: 1 });
+const strataBottomLine = sketchLine([[90, 352], [260, 351], [430, 352]], { seed: 15, jitter: 1 });
+const roots = [180, 262, 344].map((x, index) =>
+  sketchLine([[x, 293], [x + 3, 312], [x - 2, 334], [x + 1, 348]], { seed: 20 + index, jitter: 1.2, steps: 1 })
+);
+
+const sunCenter = { x: 262, y: 128 };
+const sunFill = blob(sunCenter.x, sunCenter.y, 58, { seed: 31, wobble: 0.08, points: 10 });
+const sunOutline = sketchCircle(sunCenter.x, sunCenter.y, 58, { seed: 32, wobble: 0.05, overshoot: 0.12 });
+const eyeOutline = sketchCircle(sunCenter.x, sunCenter.y + 2, 19, { seed: 33, wobble: 0.08, overshoot: 0.2, squash: 0.78 });
+const rays = Array.from({ length: 8 }, (_, index) => {
+  const angle = (index / 8) * Math.PI * 2 + 0.2;
+  const inner = 72;
+  const outer = index % 2 ? 84 : 90;
+  return sketchLine(
+    [
+      [sunCenter.x + Math.cos(angle) * inner, sunCenter.y + Math.sin(angle) * inner],
+      [sunCenter.x + Math.cos(angle) * outer, sunCenter.y + Math.sin(angle) * outer],
+    ],
+    { seed: 40 + index, jitter: 0.6, steps: 1 }
+  );
+});
+
+const pot = sketchPolygon([[52, 252], [104, 252], [96, 291], [60, 291]], { seed: 51, jitter: 1.2 });
+const potFill = sketchPolygon([[52, 252], [104, 252], [96, 291], [60, 291]], { seed: 52, jitter: 1.8 });
+const stem = sketchLine([[78, 252], [80, 220], [76, 186], [82, 156]], { seed: 53, jitter: 1, steps: 1 });
+const leaves = [
+  { cx: 62, cy: 214, rotate: -0.5, seed: 54, fill: "mint" },
+  { cx: 97, cy: 192, rotate: 0.45, seed: 55, fill: "mint" },
+  { cx: 70, cy: 164, rotate: -0.6, seed: 56, fill: "butter" },
+].map((leaf) => ({
+  ...leaf,
+  shape: blob(leaf.cx, leaf.cy, 16, { seed: leaf.seed, wobble: 0.1, squash: 0.48, rotate: leaf.rotate, points: 6 }),
+  outline: blob(leaf.cx, leaf.cy, 16, { seed: leaf.seed + 9, wobble: 0.08, squash: 0.48, rotate: leaf.rotate, points: 6 }),
+}));
+
+const tray = sketchRect(404, 266, 80, 25, { seed: 61, radius: 8, jitter: 1.2 });
+const trayFill = sketchRect(404, 266, 80, 25, { seed: 62, radius: 8, jitter: 1.8 });
+const cards = [
+  { x: 418, y: 238, rotate: -8, fill: "card" },
+  { x: 446, y: 230, rotate: 6, fill: "sky" },
+].map((card, index) => ({
+  ...card,
+  shape: sketchRect(0, 0, 30, 34, { seed: 70 + index, radius: 4, jitter: 1 }),
+  outline: sketchRect(0, 0, 30, 34, { seed: 75 + index, radius: 4, jitter: 0.8 }),
+  check: sketchLine([[8, 18], [13, 24], [23, 10]], { seed: 80 + index, jitter: 0.5, steps: 1 }),
+}));
+
+const backgroundBlobs = [
+  { d: blob(150, 190, 120, { seed: 91, wobble: 0.22 }), fill: "lilac", delay: "0s" },
+  { d: blob(400, 120, 96, { seed: 92, wobble: 0.24 }), fill: "peach", delay: "-7s" },
+];
+
+const sparkles = [
+  { d: sparkle(176, 64, 9), delay: "0s" },
+  { d: sparkle(370, 48, 7), delay: "-1.6s" },
+  { d: sparkle(452, 186, 8), delay: "-3.1s" },
+];
+
+const walkers = [
+  { fill: "mint", seed: 101, delay: "0s" },
+  { fill: "peach", seed: 102, delay: "-5.4s" },
+  { fill: "sky", seed: 103, delay: "-10.8s" },
+] as const;
+---
+
+<svg class="illo hero-scene" viewBox="0 0 520 360" role="img" aria-labelledby="hero-scene-title" data-illustration>
+  <title id="hero-scene-title">Ilustração: pequenos agentes caminham levando tarefas até uma bandeja de trabalho pronto, sob o olhar de uma orquestração, sobre camadas de infraestrutura.</title>
+
+  {backgroundBlobs.map((shape) => <path class={`orb fill-${shape.fill}`} d={shape.d} style={`--delay: ${shape.delay}`}></path>)}
+
+  <g class="sun">
+    <g class="sun-rays">{rays.map((ray, index) => <path class="ink ink-thin draw" d={ray} pathLength="1" style={`--d: ${(0.9 + index * 0.05).toFixed(2)}s`}></path>)}</g>
+    <path class="print fill-butter" d={sunFill} transform="translate(5 4)"></path>
+    <path class="ink draw" d={sunOutline} pathLength="1" style="--d: 0.3s"></path>
+    <path class="ink draw fill-card" d={eyeOutline} pathLength="1" style="--d: 0.6s"></path>
+    <g class="sun-pupil"><circle class="fill-ink" cx={sunCenter.x} cy={sunCenter.y + 3} r="7.5"></circle></g>
+  </g>
+
+  <path class="print fill-butter" d={strataTop} transform="translate(4 3)"></path>
+  <path class="print fill-mint" d={strataBottom} transform="translate(4 3)"></path>
+  <path class="ink ink-thin draw" d={strataTopLine} pathLength="1" style="--d: 0.7s"></path>
+  <path class="ink ink-thin draw" d={strataBottomLine} pathLength="1" style="--d: 0.8s"></path>
+  {roots.map((root, index) => <path class="ink ink-thin draw" d={root} pathLength="1" style={`--d: ${(0.9 + index * 0.1).toFixed(1)}s`}></path>)}
+  {[180, 262, 344].map((x, index) => <circle class="fill-accent drop" cx={x} cy="296" r="2.6" style={`--delay: ${index * -1.1}s`}></circle>)}
+  <path class="ink draw" d={ground} pathLength="1" style="--d: 0.1s"></path>
+
+  <g class="plant">
+    <path class="ink draw" d={stem} pathLength="1" style="--d: 0.5s"></path>
+    {
+      leaves.map((leaf, index) => (
+        <g class={`leaf leaf-${index}`}>
+          <path class={`print fill-${leaf.fill}`} d={leaf.shape} transform="translate(3 2)"></path>
+          <path class="ink ink-thin draw" d={leaf.outline} pathLength="1" style={`--d: ${(0.7 + index * 0.12).toFixed(2)}s`}></path>
+        </g>
+      ))
+    }
+  </g>
+  <path class="print fill-peach" d={potFill} transform="translate(4 3)"></path>
+  <path class="ink draw" d={pot} pathLength="1" style="--d: 0.4s"></path>
+
+  <path class="print fill-lilac" d={trayFill} transform="translate(4 3)"></path>
+  {
+    cards.map((card, index) => (
+      <g transform={`translate(${card.x} ${card.y}) rotate(${card.rotate})`}>
+        <path class={`print fill-${card.fill}`} d={card.shape} transform="translate(3 2)"></path>
+        <path class="ink ink-thin draw" d={card.outline} pathLength="1" style={`--d: ${(1 + index * 0.15).toFixed(2)}s`}></path>
+        <path class="ink draw" d={card.check} pathLength="1" style={`--d: ${(1.5 + index * 0.2).toFixed(1)}s`}></path>
+      </g>
+    ))
+  }
+  <path class="ink draw" d={tray} pathLength="1" style="--d: 0.6s"></path>
+
+  {
+    walkers.map((walker, index) => (
+      <g class={`walker walker-${index}`} style={`--delay: ${walker.delay}`}>
+        <Critter x={0} y={264} scale={1.3} fill={walker.fill} seed={walker.seed} class="walker-bob" />
+      </g>
+    ))
+  }
+
+  {sparkles.map((item) => <path class="ink ink-thin sparkle-mark" d={item.d} style={`--delay: ${item.delay}`}></path>)}
+</svg>
+
+<style is:global>
+  .hero-scene .orb {
+    opacity: 0.55;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: orb-drift 22s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+  }
+
+  .hero-scene .sun-rays {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: slow-turn 60s linear infinite;
+  }
+
+  .hero-scene .sun-pupil {
+    animation: pupil-watch 16.2s ease-in-out infinite;
+  }
+
+  .hero-scene .plant {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sway 7s ease-in-out infinite;
+  }
+
+  .hero-scene .drop {
+    opacity: 0;
+    animation: drop-fall 3.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation-delay: var(--delay);
+  }
+
+  /* Each agent crosses the ground in 16s, fading in and out at the edges */
+  .hero-scene .walker {
+    animation: walk-across 16.2s linear infinite;
+    animation-delay: var(--delay);
+  }
+
+  .hero-scene .walker-bob {
+    animation: bob 0.5s ease-in-out infinite alternate;
+  }
+
+  .hero-scene .walker .critter-leg-a,
+  .hero-scene .walker .critter-leg-b {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: leg-swing 0.5s ease-in-out infinite alternate;
+  }
+
+  .hero-scene .walker .critter-leg-b {
+    animation-direction: alternate-reverse;
+  }
+
+  .hero-scene .sparkle-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 4.6s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  @keyframes walk-across {
+    0% {
+      opacity: 0;
+      transform: translateX(126px);
+    }
+    8% {
+      opacity: 1;
+    }
+    76% {
+      opacity: 1;
+    }
+    84%,
+    100% {
+      opacity: 0;
+      transform: translateX(420px);
+    }
+  }
+
+  @keyframes pupil-watch {
+    0%,
+    100% {
+      transform: translate(-6px, 4px);
+    }
+    40% {
+      transform: translate(6px, 4px);
+    }
+    60% {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  @keyframes drop-fall {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    15% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scene .walker {
+      animation: none;
+    }
+
+    .hero-scene .walker-0 {
+      transform: translateX(150px);
+    }
+
+    .hero-scene .walker-1 {
+      transform: translateX(240px);
+    }
+
+    .hero-scene .walker-2 {
+      transform: translateX(330px);
+    }
+
+    .hero-scene .drop {
+      display: none;
+    }
+  }
+</style>

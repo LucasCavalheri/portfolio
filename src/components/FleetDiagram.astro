@@ -1,0 +1,350 @@
+---
+// The architecture picture: a fleet of agents feeding an orchestrator, with a
+// human in the loop, on top of the infrastructure that keeps it running. Pure
+// SVG, one tall drawing that sits beside its heading on wide screens.
+// Every label comes from the services copy in src/data/offer.ts; no tool
+// names, only what the client gets.
+
+const agents = ["Triagem", "Pesquisa", "Conferência", "Rotinas de dados", "Revisão de código"];
+const infrastructure = ["Memória e contexto", "Integrações", "Avaliação", "Observabilidade", "Custo", "LGPD"];
+const orchestratorLabel = "Orquestração";
+const queueLabel = "Filas e limites";
+const humanLabel = "Aprovação humana";
+const caption =
+  "Diagrama: cinco agentes (triagem, pesquisa, conferência, rotinas de dados e revisão de código) passam pela orquestração, com filas, limites e aprovação humana, sobre uma camada de infraestrutura com memória e contexto, integrações, avaliação, observabilidade, custo e LGPD.";
+
+// Tall drawing, 340 units across: agents in a column joined by a spine
+const tall = (() => {
+  const agentNodes = agents.map((label, index) => ({ label, x: 0, y: index * 52, width: 236, height: 40 }));
+  const spineX = 280;
+  const hub = { x: 20, y: 300, width: 300, height: 64 };
+  const agentWires = agentNodes.map((node) => {
+    const centerY = node.y + node.height / 2;
+    return `M${node.x + node.width} ${centerY} H${spineX - 16} Q${spineX} ${centerY} ${spineX} ${centerY + 16} V${hub.y}`;
+  });
+  const sides = {
+    queue: { x: 0, y: 396, width: 158, height: 40 },
+    human: { x: 182, y: 396, width: 158, height: 40 },
+  };
+  const sideWires = [`M${sides.queue.x + sides.queue.width / 2} ${hub.y + hub.height} V${sides.queue.y}`, `M${sides.human.x + sides.human.width / 2} ${hub.y + hub.height} V${sides.human.y}`];
+  const slab = { x: 0, y: 470, width: 340, height: 220 };
+  const cellWidth = (slab.width - 2 * 14 - 10) / 2;
+  const cells = infrastructure.map((label, index) => ({
+    label,
+    x: 14 + (index % 2) * (cellWidth + 10),
+    y: slab.y + 14 + Math.floor(index / 2) * 52,
+    width: cellWidth,
+    height: 42,
+  }));
+  const infraWire = `M170 ${hub.y + hub.height} V${slab.y}`;
+  const tones = ["peach", "lilac", "mint", "sky", "butter"];
+  const envelopes = agentNodes.map((node, index) => ({ y: node.y + node.height / 2, tone: tones[index] }));
+  return { agentNodes, hub, spineX, agentWires, sides, sideWires, slab, cells, infraWire, envelopes, viewBox: "-2 -2 344 696" };
+})();
+---
+
+<figure class="fleet" aria-labelledby="fleet-caption">
+  <figcaption id="fleet-caption" class="sr-only">{caption}</figcaption>
+
+  <svg class="illo fleet-tall" viewBox={tall.viewBox} aria-hidden="true" data-illustration>
+    <g class="fleet-wires">
+      {tall.agentWires.map((d, index) => <path class="wire draw" d={d} pathLength="1" style={`--d: ${(0.2 + index * 0.08).toFixed(2)}s`} />)}
+      <path class="wire draw" d={tall.sideWires[0]} pathLength="1" style="--d: 0.7s" />
+      <path class="wire wire-dashed" d={tall.sideWires[1]} />
+      <path class="wire draw" d={tall.infraWire} pathLength="1" style="--d: 0.8s" />
+    </g>
+
+    {
+      tall.agentNodes.map((node) => (
+        <g class="node node-agent">
+          <rect x={node.x} y={node.y} width={node.width} height={node.height} rx={node.height / 2} />
+          <circle class="agent-dot" cx={node.x + 21} cy={node.y + node.height / 2} r="3.5" />
+          <text x={node.x + 35} y={node.y + node.height / 2}>{node.label}</text>
+        </g>
+      ))
+    }
+
+    <g class="node node-hub">
+      <rect x={tall.hub.x} y={tall.hub.y} width={tall.hub.width} height={tall.hub.height} rx={tall.hub.height / 2} />
+      <text class="hub-title" x="150" y={tall.hub.y + tall.hub.height / 2} text-anchor="middle">{orchestratorLabel}</text>
+      <g class="stamp" transform={`translate(${tall.spineX} ${tall.hub.y + tall.hub.height / 2})`}>
+        <g class="stamp-mark">
+          <circle class="stamp-disc" r="15"></circle>
+          <path class="stamp-check" d="M-6 0 L-2 5 L7 -5"></path>
+        </g>
+      </g>
+    </g>
+
+    <g class="node node-side">
+      <rect x={tall.sides.queue.x} y={tall.sides.queue.y} width={tall.sides.queue.width} height={tall.sides.queue.height} rx={tall.sides.queue.height / 2} />
+      <text x={tall.sides.queue.x + tall.sides.queue.width / 2} y={tall.sides.queue.y + tall.sides.queue.height / 2} text-anchor="middle">{queueLabel}</text>
+    </g>
+    <g class="node node-side node-human">
+      <rect x={tall.sides.human.x} y={tall.sides.human.y} width={tall.sides.human.width} height={tall.sides.human.height} rx={tall.sides.human.height / 2} />
+      <text x={tall.sides.human.x + tall.sides.human.width / 2 + 10} y={tall.sides.human.y + tall.sides.human.height / 2} text-anchor="middle">{humanLabel}</text>
+      <g transform={`translate(${tall.sides.human.x + 20} ${tall.sides.human.y + tall.sides.human.height / 2})`}>
+        <path class="approval-hand" d="M-5 7 C-7 2 -7 -3 -5 -8 C-4 -10 -2 -10 -2 -8 L-1 -2 C0 -7 3 -7 3 -4 L3 0 C4 -3 7 -3 7 0 C7 5 5 9 1 10 C-2 10 -4 9 -5 7 Z"></path>
+      </g>
+    </g>
+
+    <g class="node node-slab">
+      <rect class="slab" x={tall.slab.x} y={tall.slab.y} width={tall.slab.width} height={tall.slab.height} rx="24" />
+      {
+        tall.cells.map((cell, index) => (
+          <g class="cell-group" style={`--key: ${index}`}>
+            <rect class="slab-cell" x={cell.x} y={cell.y} width={cell.width} height={cell.height} rx="14" />
+            <text x={cell.x + cell.width / 2} y={cell.y + cell.height / 2} text-anchor="middle">{cell.label}</text>
+          </g>
+        ))
+      }
+      <text class="slab-title" x="20" y={tall.slab.y + tall.slab.height - 22}>Infraestrutura</text>
+    </g>
+
+    {
+      tall.envelopes.map((envelope, index) => (
+        <g class={`envelope envelope-${index}`} style={`--start-y: ${envelope.y}px; --delay: ${index * 3}s`}>
+          <rect class={`envelope-body fill-${envelope.tone}`} x="-9" y="-6.5" width="18" height="13" rx="2.5"></rect>
+          <path class="envelope-flap" d="M-8 -5 L0 1.5 L8 -5"></path>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style is:global>
+  .fleet text {
+    dominant-baseline: central;
+    fill: var(--foreground);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .fleet {
+    position: relative;
+    width: 100%;
+  }
+
+  .fleet-tall {
+    max-width: 26rem;
+  }
+
+  /* Nodes */
+  .fleet .node rect {
+    fill: var(--card);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .fleet .node-hub rect {
+    fill: var(--primary);
+    stroke: none;
+  }
+
+  .fleet .node-hub .hub-title {
+    fill: var(--background);
+    font-size: 16px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+
+  .fleet .node-human rect {
+    stroke: var(--accent);
+    stroke-dasharray: 4 4;
+  }
+
+  .fleet .node .slab {
+    fill: color-mix(in oklab, var(--muted) 55%, transparent);
+  }
+
+  /* The infrastructure cells take the pastel family, one tone each */
+  .fleet .node .slab-cell {
+    stroke: color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 1) .slab-cell {
+    fill: var(--peach);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 2) .slab-cell {
+    fill: var(--lilac);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 3) .slab-cell {
+    fill: var(--mint);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 4) .slab-cell {
+    fill: var(--sky);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 5) .slab-cell {
+    fill: var(--butter);
+  }
+
+  .fleet .cell-group:nth-of-type(6n + 6) .slab-cell {
+    fill: var(--mint);
+  }
+
+  .fleet .slab-title {
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+
+  .fleet .agent-dot {
+    fill: var(--accent);
+  }
+
+  /* Wires: ink lines that draw themselves the first time */
+  .fleet .wire {
+    fill: none;
+    stroke: color-mix(in oklab, var(--foreground) 34%, transparent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .fleet .wire-dashed {
+    stroke: var(--accent);
+    stroke-dasharray: 3 5;
+  }
+
+  /* The approval stamp and the hand, in the illustrations' ink */
+  .fleet .stamp-disc {
+    fill: var(--peach);
+    stroke: var(--background);
+    stroke-width: 1.5;
+  }
+
+  .fleet .stamp-check,
+  .fleet .envelope-flap {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .fleet .stamp-check {
+    stroke: #1d1d1f;
+  }
+
+  :root[data-theme="dark"] .fleet .stamp-check {
+    stroke: var(--foreground);
+  }
+
+  .fleet .approval-hand {
+    fill: var(--butter);
+    stroke: var(--foreground);
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .fleet .envelope-body {
+    stroke: var(--foreground);
+    stroke-width: 1.4;
+  }
+
+  .fleet .envelope-flap {
+    stroke-width: 1.3;
+  }
+
+  /* The work flow: a note leaves an agent every three seconds, runs down the
+     spine and is stamped by the orchestration; the person nods, and the
+     infrastructure answers key by key. Only while the picture is visible. */
+  .fleet .envelope {
+    opacity: 0;
+    animation: envelope-trip 15s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+    animation-delay: var(--delay);
+  }
+
+  .fleet .stamp-mark {
+    animation: stamp-press 3s cubic-bezier(0.3, 0, 0.2, 1) 3.4s infinite;
+  }
+
+  .fleet .approval-hand {
+    animation: hand-nod 3s ease-in-out 4.1s infinite;
+  }
+
+  .fleet .cell-group {
+    animation: key-press 6s ease-in-out infinite;
+    animation-delay: calc(4.4s + var(--key) * 0.18s);
+  }
+
+  @keyframes envelope-trip {
+    0% {
+      opacity: 0;
+      transform: translate(226px, var(--start-y)) scale(0.6);
+    }
+    3% {
+      opacity: 1;
+      transform: translate(240px, var(--start-y)) scale(1);
+    }
+    9% {
+      transform: translate(280px, var(--start-y)) rotate(8deg);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(280px, 292px) rotate(0deg);
+    }
+    23%,
+    100% {
+      opacity: 0;
+      transform: translate(280px, 318px) scale(0.3);
+    }
+  }
+
+  @keyframes stamp-press {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    5% {
+      transform: scale(1.3) rotate(-10deg);
+    }
+    14% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes hand-nod {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(-16deg);
+    }
+    26% {
+      transform: rotate(6deg);
+    }
+  }
+
+  @keyframes key-press {
+    0%,
+    8%,
+    100% {
+      transform: translateY(0);
+    }
+    4% {
+      transform: translateY(2.5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fleet .envelope {
+      display: none;
+    }
+
+    .fleet .envelope-0 {
+      display: inline;
+      opacity: 1;
+      animation: none;
+      transform: translate(280px, 250px);
+    }
+  }
+</style>

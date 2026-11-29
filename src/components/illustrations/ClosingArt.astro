@@ -1,0 +1,100 @@
+---
+// Closing illustration: an agent sends a paper plane off along a looping
+// dashed trail. The message is on its way.
+import Critter from "./Critter.astro";
+import { blob, sketchLine, sparkle } from "./sketch";
+
+const trail = sketchLine(
+  [
+    [74, 196],
+    [112, 176],
+    [124, 140],
+    [98, 122],
+    [84, 142],
+    [110, 160],
+    [158, 146],
+    [200, 110],
+  ],
+  { seed: 401, jitter: 1.2, steps: 1 }
+);
+const plane = "M0 0 L-58 -20 L-44 0 L-58 22 Z";
+const planeFold = "M0 0 L-44 0 L-40 14";
+const orb = blob(236, 88, 64, { seed: 402, wobble: 0.2 });
+const ground = sketchLine([[24, 222], [150, 220], [296, 223]], { seed: 403, jitter: 1 });
+const arm = sketchLine([[12, -2], [22, -12], [26, -22]], { seed: 404, jitter: 0.4, steps: 1 });
+---
+
+<svg class="illo closing-illo" viewBox="0 0 320 240" role="img" aria-label="Ilustração: um agente lança um avião de papel, que segue por uma trilha tracejada." data-illustration>
+  <path class="orb fill-peach" d={orb}></path>
+  <path class="ink ink-thin ink-dashed trail" d={trail}></path>
+  <path class="ink draw" d={ground} pathLength="1"></path>
+  <g class="waver">
+    <Critter x={56} y={198} scale={1.3} fill="mint" seed={411} />
+    <g transform="translate(56 198) scale(1.3)">
+      <g class="wave-arm"><path class="ink ink-thin" d={arm}></path></g>
+    </g>
+  </g>
+  <g class="plane-flight">
+    <g transform="translate(250 92) rotate(-24)">
+      <path class="print fill-card" d={plane} transform="translate(3 3)"></path>
+      <path class="ink draw" d={plane} pathLength="1" style="--d: 0.4s"></path>
+      <path class="ink ink-thin draw" d={planeFold} pathLength="1" style="--d: 0.9s"></path>
+    </g>
+  </g>
+  <path class="ink ink-thin sparkle-mark" d={sparkle(282, 46, 8)}></path>
+  <path class="ink ink-thin sparkle-mark" d={sparkle(190, 60, 6)} style="animation-delay: -2.2s"></path>
+</svg>
+
+<style is:global>
+  .closing-illo .orb {
+    opacity: 0.7;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: orb-drift 18s ease-in-out infinite alternate;
+  }
+
+  .closing-illo .trail {
+    animation: dash-flow 7s linear infinite;
+  }
+
+  .closing-illo .plane-flight {
+    animation: plane-glide 6s ease-in-out infinite;
+  }
+
+  .closing-illo .wave-arm {
+    transform-origin: 12px -2px;
+    animation: wave 2.4s ease-in-out infinite;
+  }
+
+  .closing-illo .sparkle-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 4.8s ease-in-out infinite;
+  }
+
+  @keyframes plane-glide {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(6px, -8px) rotate(-2deg);
+    }
+  }
+
+  @keyframes wave {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15%,
+    45% {
+      transform: rotate(-22deg);
+    }
+    30% {
+      transform: rotate(8deg);
+    }
+  }
+
+</style>

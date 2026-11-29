@@ -1,0 +1,39 @@
+---
+// A small agent character: a round body printed in pastel, an ink outline a
+// touch off register, one eye, two legs and an antenna whose tip carries the
+// "alive" signal colour. Drawn around (0, 0); place it with x, y and scale.
+import { blob, sketchLine } from "./sketch";
+
+interface Props {
+  x: number;
+  y: number;
+  scale?: number;
+  fill: "peach" | "lilac" | "mint" | "sky" | "butter" | "card";
+  seed: number;
+  /** extra classes on the outer group, for the scene's own motion */
+  class?: string;
+  style?: string;
+  /** which way the eye looks, -1 left, 1 right */
+  look?: -1 | 0 | 1;
+  antenna?: boolean;
+}
+
+const { x, y, scale = 1, fill, seed, class: className, style, look = 1, antenna = true } = Astro.props;
+const body = blob(0, 0, 16, { seed, wobble: 0.16, squash: 0.92, points: 7 });
+const outline = blob(0, 0, 16, { seed: seed + 7, wobble: 0.14, squash: 0.92, points: 7 });
+const antennaPath = sketchLine([[1, -14], [3, -20], [6, -25]], { seed: seed + 3, jitter: 0.6, steps: 1 });
+---
+
+<g class:list={["critter", className]} style={style}>
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <g class="critter-body">
+    <path class={`print fill-${fill}`} d={body} transform="translate(2.5 2)"></path>
+    <path class="ink draw" d={outline} pathLength="1"></path>
+    <circle class="fill-ink critter-eye" cx={3 + look * 2} cy="-3" r="2.4"></circle>
+    {antenna && <path class="ink ink-thin draw" d={antennaPath} pathLength="1"></path>}
+    {antenna && <circle class="fill-accent critter-signal" cx="6" cy="-25.5" r="2.4"></circle>}
+  </g>
+  <path class="ink ink-thin critter-leg critter-leg-a" d="M-5 13.5 L-6.5 21"></path>
+  <path class="ink ink-thin critter-leg critter-leg-b" d="M5 13.5 L6.5 21"></path>
+  </g>
+</g>

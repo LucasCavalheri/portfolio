@@ -1,737 +1,1353 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Tec from "../components/Tec.astro";
-import Projeto from "../components/Projeto.astro";
-import { siGithub } from "simple-icons";
-import { tec } from "../data/tec";
+import FleetDiagram from "../components/FleetDiagram.astro";
+import HeroScene from "../components/illustrations/HeroScene.astro";
+import ServiceArt from "../components/illustrations/ServiceArt.astro";
+import ClosingArt from "../components/illustrations/ClosingArt.astro";
 import { contatos } from "../data/contato";
-import { legivel, FUNDO_CLARO, FUNDO_ESCURO } from "../data/cor";
-import { contribuicoes, experiencias, projetos, projetosAbertos, stack } from "../data/conteudo";
-import { compactar } from "../data/atividade";
+import { site } from "../data/site";
+import { closing, positioning, principles, process, proof, services } from "../data/offer";
+import { contribuicoes, experiencias, stack } from "../data/conteudo";
 import { nomeTransicao } from "../data/transicao";
-import { buscarAtividade } from "../data/atividade-github";
 
-// o botão de copiar usa o mesmo endereço da lista de contatos
-const emailContato = contatos.find((c) => c.id === "email")!.valor;
-const usuarioGithub = "LucasCavalheri";
+const contactEmail = site.email;
 
-// A home mostra uma linha por repositório; a lista completa fica em /open-source
-const contribuicoesHome = contribuicoes.slice(0, 4);
+// Credibility strip: the current job and the merged contributions
+const currentRole = experiencias[0];
+const homeContributions = contribuicoes.slice(0, 4);
+const totalPullRequests = contribuicoes.reduce((sum, group) => sum + group.prs.length, 0);
+// The proof copy lives in offer.ts in this order: integrations, then open source
+const [integrationProof, openSourceProof] = proof;
 
-// alimenta o sprite: união do que projetos, experiências e stack exibem
-const tecnologiasUsadas = [
-  ...projetos.flatMap((p) => p.tec),
-  ...experiencias.flatMap((e) => e.tec),
-  ...stack.flatMap((g) => g.itens),
-  ...projetosAbertos.map((p) => p.tec[0]),
-  ...contribuicoesHome.map((c) => c.tec),
-];
+// Secondary channels for the closing: e-mail and WhatsApp are the buttons
+const otherChannels = contatos.filter((contact) => contact.url && !["email", "whatsapp"].includes(contact.id));
+const location = contatos.find((contact) => contact.id === "local");
 
-const caminhoRepo = (url: string) => new URL(url).pathname.slice(1);
-
-// Dados do gráfico vêm do build, compactados: o navegador desenha sem ir à rede
-// e só pede de novo se o build ficar velho
-const atividade = await buscarAtividade();
-const totalContribuicoes = atividade.dias.reduce((soma, d) => soma + (Number(d.count) || 0), 0);
-const dadosGrafico = {
-  ...compactar(atividade.dias),
-  // tuplas em vez de objetos: as chaves repetidas pesavam mais que os valores
-  marcos: atividade.marcos.map((m) => [m.data, m.repo, m.texto]),
-  geradoEm: atividade.geradoEm,
-};
+// Feeds the icon sprite: every technology this page shows
+// (the stack list is text only: the brand icons weighed more than the whole copy)
+const technologiesShown = homeContributions.map((group) => group.tec);
 ---
 
 <Layout
-  title="Lucas Cavalheri — Desenvolvedor Web Full Stack Pleno"
-  description="Lucas Cavalheri é desenvolvedor web full stack pleno. Cria produtos digitais com TypeScript, React e Node.js, e código que dá gosto de manter."
-  tecnologias={tecnologiasUsadas}
+  title={`${site.nome} — IA aplicada: agentes, automações e infraestrutura`}
+  description={positioning.summary}
+  tecnologias={technologiesShown}
   comContatos
 >
-  <main class="container pagina-home">
-    <section class="section intro" id="inicio">
-      <div class="intro-head">
-        <div class="avatar" id="avatar">
-          <img
-            src="/avatar.webp"
-            alt="Retrato de Lucas Cavalheri"
-            width="60"
-            height="60"
-            loading="eager"
-          />
-          <span class="avatar-glow" aria-hidden="true"></span>
-        </div>
-        <div>
-          <h1><span>Lucas</span> <span>Cavalheri</span></h1>
-          <p class="intro-role">Desenvolvedor Web Full Stack Pleno</p>
-        </div>
-      </div>
-
-      <div class="prose">
-        <p>
-          Sou desenvolvedor full stack na <a class="link link-text link-brand" href="https://tropicalhub.co" target="_blank" rel="noopener"><img class="brand-icon" src="/tropical-hub.webp" alt="" width="16" height="16" />Tropical Hub</a>, onde trabalho com integrações, APIs e painéis administrativos e cuido dos code reviews da squad.
+  <main class="home">
+    <section class="hero" id="inicio">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container-wide hero-inner">
+        <p class="hero-byline">
+          <img class="hero-avatar" src="/avatar.webp" alt="" width="36" height="36" loading="eager" />
+          <span><strong>{site.nome}</strong> {positioning.eyebrow}</span>
         </p>
-        <p>
-          Uso <strong>TypeScript</strong>, <strong>React</strong>, <strong>Next.js</strong> e <strong>Node.js</strong> no dia a dia. Também trabalho com <strong>Ruby on Rails</strong> e <strong>Laravel</strong>, e escrevo apps desktop em <strong>Rust</strong>.
-        </p>
-        <p>
-          Os dados deste site também estão numa <a class="link link-text" href="/desenvolvedores">API pública</a>. Histórico completo no <a class="link link-text" href="/Curriculo-LucasCavalheri.pdf" download>currículo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"></path></svg></a>.
-        </p>
-      </div>
-
-      <div class="intro-actions">
-        <a class="button button-primary" href="mailto:lucas.dev.carvalho@gmail.com">
-          <svg class="icon-stroke" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="5.5" width="18" height="13" rx="2"></rect>
-            <path d="m3.5 7 8.5 6 8.5-6"></path>
-          </svg>
-          Enviar e-mail
-        </a>
-        <button class="button botao-copiar" id="copiar-email" type="button" data-email={emailContato} aria-live="polite">
-          <span class="copiar-icones" aria-hidden="true">
-            <svg class="icon-stroke copiar-papel" viewBox="0 0 24 24">
-              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-              <path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"></path>
-            </svg>
-            <svg class="icon-stroke copiar-certo" viewBox="0 0 24 24">
-              <path d="m5 13 4.5 4.5L19 7"></path>
-            </svg>
-          </span>
-          <span class="copiar-rotulo"><span data-rotulo>Copiar e-mail</span></span>
-        </button>
-        <a class="button" href="https://github.com/LucasCavalheri" target="_blank" rel="noopener">
-          <svg class="icon-fill" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={siGithub.path}></path>
-          </svg>
-          Ver GitHub
-        </a>
-      </div>
-    </section>
-
-    <section class="section" id="projetos">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">projetos<span class="dot">.</span></h2>
-        <a class="anchor" href="#projetos" aria-label="Link para projetos">#</a>
-      </div>
-      <div class="rows">
-        {
-          projetos.map((projeto, i) => (
-            <Projeto projeto={projeto} data-anim style={`--stagger: ${i * 0.07}s`} />
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="section" id="experiencia">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">experiência<span class="dot">.</span></h2>
-        <a class="anchor" href="#experiencia" aria-label="Link para experiência">#</a>
-      </div>
-      <div class="rows">
-        {
-          experiencias.map((experiencia, i) => (
-            <div class="row" data-anim style={`--stagger: ${i * 0.07}s`}>
-              <div class="row-top">
-                <div>
-                  <h3>
-                    <img
-                      class="empresa-logo"
-                      src={experiencia.logo}
-                      alt=""
-                      width="16"
-                      height="16"
-                      loading="lazy"
-                    />
-                    {experiencia.cargo}
-                  </h3>
-                  <div class="row-at">
-                    <span>em,</span>
-                    <a class="link link-sm" href={experiencia.url} target="_blank" rel="noopener">
-                      <span>{experiencia.site}</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
-                    </a>
-                  </div>
-                </div>
-                <p class="row-date">{experiencia.periodo}</p>
-              </div>
-              <p class="row-text">{experiencia.evidencia}</p>
-              <div class="tec-row">
-                {experiencia.tec.map((item) => <Tec item={item} />)}
-              </div>
+        <h1 class="display hero-title">
+          <span class="hero-line">{positioning.headline}</span>
+          <span class="hero-line hero-line-quiet">{positioning.headlineAccent}</span>
+        </h1>
+        <div class="hero-body">
+          <div class="hero-copy">
+            <p class="hero-lead">{positioning.lead}</p>
+            <div class="hero-actions">
+              <a class="button button-primary button-lg" href={site.whatsapp} target="_blank" rel="noopener">
+                <svg class="icon-stroke" aria-hidden="true"><use href="#c-whatsapp"></use></svg>
+                {positioning.primaryCta}
+              </a>
+              <a class="button button-lg" href="#processo">{positioning.secondaryCta}</a>
             </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="section" id="stack">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">stack<span class="dot">.</span></h2>
-        <a class="anchor" href="#stack" aria-label="Link para stack">#</a>
-      </div>
-      <div class="rows">
-        {
-          stack.map((grupo, i) => (
-            <div class="row row-inline" data-anim style={`--stagger: ${i * 0.05}s`}>
-              <h3>{grupo.nome}</h3>
-              <div class="tec-row tec-row-end">
-                {grupo.itens.map((item) => <Tec item={item} label />)}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-      <a class="link link-xs usos-link" href="/usos" data-anim>
-        <span>o resto da stack em /usos</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
-      </a>
-    </section>
-
-    <section class="section" id="atividade">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">atividade<span class="dot">.</span></h2>
-        <a class="anchor" href="#atividade" aria-label="Link para atividade">#</a>
-      </div>
-      <div class="activity" data-anim>
-        <div class="activity-top">
-          <p><strong id="contrib-total">{atividade.dias.length ? totalContribuicoes.toLocaleString("pt-BR") : "—"}</strong> contribuições no último ano</p>
-          <a
-            class="link link-xs"
-            href={`https://github.com/${usuarioGithub}`}
-            target="_blank"
-            rel="noopener"
-          >
-            <span id="contrib-status">GitHub</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
-          </a>
-        </div>
-        <div class="activity-scroll">
-          <div class="activity-track">
-            <div class="activity-months" id="contrib-months" aria-hidden="true"></div>
-            <div
-              class="activity-grid"
-              id="contrib-grid"
-              role="img"
-              aria-label="Contribuições no GitHub no último ano"
-            >
-            </div>
-            <div class="activity-marcos" id="contrib-marcos" aria-hidden="true"></div>
+          </div>
+          <div class="hero-art">
+            <HeroScene />
           </div>
         </div>
-        <div class="activity-legend">
-          <span class="legenda-marco"><i class="marco"></i>PR mergeado ou release</span>
-          <span>menos</span>
-          <i class="cell" data-level="0"></i>
-          <i class="cell" data-level="1"></i>
-          <i class="cell" data-level="2"></i>
-          <i class="cell" data-level="3"></i>
-          <i class="cell" data-level="4"></i>
-          <span>mais</span>
+      </div>
+    </section>
+
+    <section class="block" id="servicos" aria-labelledby="services-title">
+      <div class="container-wide">
+        <header class="block-head" data-anim>
+          <h2 class="heading" id="services-title">
+            Onde a IA entra.
+            <span class="heading-quiet">E tudo o que ela precisa para ficar.</span>
+          </h2>
+        </header>
+        <div class="bento">
+          {
+            services.map((service, index) => (
+              <article class:list={["service", "glass", `service-${service.id}`]} data-anim style={`--stagger: ${index * 0.06}s`}>
+                <div class="service-art">
+                  <ServiceArt name={service.id as "agents" | "infrastructure" | "product" | "routine"} />
+                </div>
+                <div class="service-copy">
+                  <h3 class="service-title">{service.title}</h3>
+                  <p class="service-tagline">{service.tagline}</p>
+                  <p class="service-text">{service.description}</p>
+                </div>
+                <ul class="service-deliverables" aria-label={`O que entrego em ${service.title.toLowerCase()}`}>
+                  {service.deliverables.map((item) => <li>{item}</li>)}
+                </ul>
+              </article>
+            ))
+          }
         </div>
       </div>
-      <div class="activity-tip" id="contrib-tip" role="tooltip" aria-hidden="true"></div>
-      <script type="application/json" id="contrib-dados" set:html={JSON.stringify(dadosGrafico)} />
     </section>
 
-    <section class="section" id="open-source">
-      <div class="section-head" data-anim>
-        <h2 class="section-title" style="view-transition-name: titulo-open-source">open source<span class="dot">.</span></h2>
-        <a class="anchor" href="#open-source" aria-label="Link para open source">#</a>
+    <section class="block block-architecture" id="arquitetura" aria-labelledby="architecture-title">
+      <div class="container-wide architecture">
+        <div class="architecture-copy">
+          <header class="block-head" data-anim>
+            <h2 class="heading" id="architecture-title">
+              Por baixo de cada agente.
+              <span class="heading-quiet">A infraestrutura que sustenta tudo.</span>
+            </h2>
+          </header>
+          <ul class="layers" data-anim>
+            <li class="layer layer-agents">
+              <span class="layer-marker" aria-hidden="true"></span>
+              <h3 class="layer-title">Agentes com papéis claros</h3>
+              <p class="layer-text">Cada agente cuida de uma tarefa, com limites definidos: triagem, pesquisa, conferência, rotinas de dados, revisão de código.</p>
+            </li>
+            <li class="layer layer-approval">
+              <span class="layer-marker" aria-hidden="true"></span>
+              <h3 class="layer-title">Uma pessoa aprova o que importa</h3>
+              <p class="layer-text">A orquestração organiza filas e limites, e as decisões sensíveis esperam o sim de alguém da sua equipe.</p>
+            </li>
+            <li class="layer layer-infrastructure">
+              <span class="layer-marker" aria-hidden="true"></span>
+              <h3 class="layer-title">Infraestrutura que fica de pé</h3>
+              <p class="layer-text">Memória, integrações, avaliação, observabilidade, custo e LGPD acompanhados de perto, para a IA virar rotina.</p>
+            </li>
+          </ul>
+        </div>
+        <FleetDiagram />
       </div>
-      <div class="os-bloco" data-anim>
-        <h3 class="os-rotulo">mantenho</h3>
-        <ul class="os-lista">
+    </section>
+
+    <section class="block block-muted" id="processo" aria-labelledby="process-title">
+      <div class="container-wide">
+        <header class="block-head" data-anim>
+          <h2 class="heading" id="process-title">
+            Como trabalhamos.
+            <span class="heading-quiet">Quatro passos, sempre à vista.</span>
+          </h2>
+        </header>
+        <ol class="steps" data-anim>
           {
-            projetosAbertos.map((projeto) => (
-              <li>
-                <a class="os-linha" href={projeto.repo} target="_blank" rel="noopener" data-repo={caminhoRepo(projeto.repo)}>
-                  <svg class="tec-icon" aria-hidden="true"><use href={`#i-${projeto.tec[0].id}`} /></svg>
-                  <span class="os-nome" style={`view-transition-name: ${nomeTransicao(caminhoRepo(projeto.repo))}`}>{caminhoRepo(projeto.repo)}</span>
-                  <span class="os-meta">{projeto.tec[0].nome}</span>
-                </a>
+            process.map((step, index) => (
+              <li class="step" style={`--step: ${index}`}>
+                <span class="step-marker" aria-hidden="true">{index + 1}</span>
+                <h3 class="step-title">
+                  <span class="sr-only">Passo {index + 1}: </span>
+                  {step.title}
+                </h3>
+                <p class="step-text">{step.description}</p>
               </li>
             ))
           }
-        </ul>
+        </ol>
       </div>
-      <div class="os-bloco" data-anim>
-        <h3 class="os-rotulo">contribuí</h3>
-        <ul class="os-lista">
-          {
-            contribuicoesHome.map((grupo) => (
-              <li>
-                <a
-                  class="os-linha"
-                  data-repo={grupo.repo}
-                  href={`https://github.com/${grupo.repo}/pulls?q=is%3Apr+is%3Amerged+author%3ALucasCavalheri`}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <svg class="tec-icon" aria-hidden="true"><use href={`#i-${grupo.tec.id}`} /></svg>
-                  <span class="os-nome" style={`view-transition-name: ${nomeTransicao(grupo.repo)}`}>{grupo.repo}</span>
-                  <span class="os-meta">
-                    {grupo.prs.length} {grupo.prs.length === 1 ? "PR mergeado" : "PRs mergeados"}
-                  </span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <a class="link link-xs usos-link" href="/open-source" data-anim>
-        <span>tudo em /open-source</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
-      </a>
     </section>
 
-    <section class="section" id="contato">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">contato<span class="dot">.</span></h2>
-        <a class="anchor" href="#contato" aria-label="Link para contato">#</a>
+    <section class="block" id="principios" aria-labelledby="principles-title">
+      <div class="container-wide">
+        <header class="block-head" data-anim>
+          <h2 class="heading" id="principles-title">
+            O que não muda.
+            <span class="heading-quiet">Em nenhum projeto.</span>
+          </h2>
+        </header>
+        <div class="principles">
+          {
+            principles.map((principle, index) => (
+              <div class="principle" data-anim style={`--stagger: ${index * 0.06}s`}>
+                <h3 class="principle-title">{principle.title}</h3>
+                <p class="principle-text">{principle.description}</p>
+              </div>
+            ))
+          }
+        </div>
       </div>
-      <div class="contact-grid">
-        {
-          contatos.map((contato, i) => {
-            const cores = `--marca-escura: ${legivel(contato.hex, FUNDO_ESCURO)}; --marca-clara: ${legivel(contato.hex, FUNDO_CLARO)}`;
-            const conteudo = (
-              <>
-                <svg class="contato-icone" aria-hidden="true">
-                  <use href={`#c-${contato.id}`} />
-                </svg>
-                <span>{contato.valor}</span>
-              </>
-            );
+    </section>
 
-            return contato.url ? (
-              <a
-                class="link link-sm contato"
-                href={contato.url}
-                target={contato.url.startsWith("http") ? "_blank" : undefined}
-                rel="noopener"
-                aria-label={`${contato.rotulo}: ${contato.valor}`}
-                data-anim
-                style={`--stagger: ${i * 0.05}s; ${cores}`}
-              >
-                {conteudo}
-              </a>
-            ) : (
-              <span class="contato contato-plain" data-anim style={`--stagger: ${i * 0.05}s`}>
-                {conteudo}
-              </span>
-            );
-          })
-        }
+    <section class="block" id="trabalhos" aria-labelledby="work-title">
+      <div class="container-wide">
+        <header class="block-head" data-anim>
+          <h2 class="heading" id="work-title">
+            Trabalho que dá para conferir.
+            <span class="heading-quiet">Em produção e em código aberto.</span>
+          </h2>
+        </header>
+
+        <div class="evidence">
+          <article class="evidence-card glass" id="experiencia" data-anim>
+            {integrationProof && <p class="evidence-label">{integrationProof.label}</p>}
+            <div class="evidence-head">
+              <img class="company-logo" src={currentRole.logo} alt="" width="40" height="40" loading="lazy" />
+              <div>
+                <h3 class="evidence-title">{site.empresaAtual.nome}</h3>
+                <p class="evidence-meta">{currentRole.cargo.split(",")[0]}, {currentRole.periodo.replace(" — ", " até ")}</p>
+              </div>
+            </div>
+            <p class="evidence-text">{integrationProof?.text ?? currentRole.evidencia}</p>
+            <a class="link link-sm evidence-link" href={currentRole.url} target="_blank" rel="noopener">
+              <span>{currentRole.site}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8"></path></svg>
+            </a>
+          </article>
+
+          <article class="evidence-card glass" id="open-source" data-anim style="--stagger: 0.08s">
+            {openSourceProof && <p class="evidence-label">{openSourceProof.label}</p>}
+            <div class="evidence-head">
+              <span class="evidence-count" aria-hidden="true">{totalPullRequests}</span>
+              <div>
+                <h3 class="evidence-title" style="view-transition-name: titulo-open-source">Open source</h3>
+                <p class="evidence-meta">{totalPullRequests} pull requests mergeados em {contribuicoes.length} repositórios de terceiros</p>
+              </div>
+            </div>
+            {openSourceProof && <p class="evidence-text">{openSourceProof.text}</p>}
+            <ul class="repo-chips" aria-label="Alguns repositórios com contribuição">
+              {
+                homeContributions.map((group) => (
+                  <li>
+                    <a
+                      class="repo-chip"
+                      href={`https://github.com/${group.repo}/pulls?q=is%3Apr+is%3Amerged+author%3ALucasCavalheri`}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`${group.repo}: ${group.prs.length} ${group.prs.length === 1 ? "PR mergeado" : "PRs mergeados"}`}
+                    >
+                      <svg class="tec-icon" aria-hidden="true"><use href={`#i-${group.tec.id}`} /></svg>
+                      <span class="repo-name" style={`view-transition-name: ${nomeTransicao(group.repo)}`}>{group.repo}</span>
+                      <span class="repo-count" aria-hidden="true">{group.prs.length}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <a class="link link-sm evidence-link" href="/open-source">
+              <span>Todas as contribuições</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8"></path></svg>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-compact" id="base" aria-labelledby="base-title">
+      <div class="container-wide">
+        <header class="block-head block-head-split" data-anim>
+          <h2 class="heading heading-sm" id="base-title">
+            Base técnica.
+            <span class="heading-quiet">O que sustenta o trabalho.</span>
+          </h2>
+          <a class="link link-sm block-action" href="/usos">
+            <span>Stack completa</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8"></path></svg>
+          </a>
+        </header>
+
+        <dl class="stack-list" id="stack" data-anim>
+          {
+            stack.map((group) => (
+              <div class="stack-row">
+                <dt>{group.nome}</dt>
+                <dd class="tec-row">
+                  {group.itens.map((item) => <Tec item={item} label icon={false} />)}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="closing" id="contato" aria-labelledby="closing-title">
+      <div class="container-wide">
+        <div class="closing-panel" data-anim>
+          <div class="closing-main">
+          <h2 class="display closing-title" id="closing-title">{closing.title}</h2>
+          <p class="closing-text">{closing.text}</p>
+          <div class="closing-actions">
+            <a class="button button-primary button-lg" href={`mailto:${contactEmail}`}>
+              <svg class="icon-stroke" aria-hidden="true"><use href="#c-email"></use></svg>
+              Escrever um e-mail
+            </a>
+            <a class="button button-lg" href={site.whatsapp} target="_blank" rel="noopener">
+              <svg class="icon-stroke" aria-hidden="true"><use href="#c-whatsapp"></use></svg>
+              Chamar no WhatsApp
+            </a>
+          </div>
+          <div class="closing-address">
+            <span class="closing-email">
+              <span>{contactEmail}</span>
+              <button class="button button-sm botao-copiar" id="copiar-email" type="button" data-email={contactEmail} aria-live="polite">
+                <span class="copiar-icones" aria-hidden="true">
+                  <svg class="icon-stroke copiar-papel" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                    <path d="M15 6.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h.5"></path>
+                  </svg>
+                  <svg class="icon-stroke copiar-certo" viewBox="0 0 24 24">
+                    <path d="m5 13 4.5 4.5L19 7"></path>
+                  </svg>
+                </span>
+                <span class="copiar-rotulo"><span data-rotulo>Copiar e-mail</span></span>
+              </button>
+            </span>
+            {
+              location && (
+                <span class="closing-location">
+                  <svg class="contact-icon" aria-hidden="true"><use href={`#c-${location.id}`} /></svg>
+                  {location.valor}
+                </span>
+              )
+            }
+          </div>
+          </div>
+          <div class="closing-art">
+            <ClosingArt />
+          </div>
+          <ul class="closing-channels" aria-label="Outros canais">
+            {
+              otherChannels.map((contact) => (
+                <li>
+                  <a
+                    class="link link-sm"
+                    href={contact.url}
+                    target={contact.url!.startsWith("http") ? "_blank" : undefined}
+                    rel="noopener"
+                    aria-label={`${contact.rotulo}: ${contact.valor}`}
+                  >
+                    <svg class="contact-icon" aria-hidden="true"><use href={`#c-${contact.id}`} /></svg>
+                    <span>{contact.rotulo}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </section>
   </main>
-
 </Layout>
 
 <style is:global>
-  /* Abertura: avatar e nome entram em sequência */
-  .intro-head {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
+  .home {
+    padding-block: 0;
   }
 
-  .avatar {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    flex-shrink: 0;
-    animation: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-    border-radius: 9999px;
-    isolation: isolate;
-    perspective: 400px;
-    transform-style: preserve-3d;
-    /* o contorno segue a forma, então anima junto com a imagem */
-    transition: border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
-  }
-
-  /* border-radius herdado não anima: a imagem e o brilho precisam do
-     valor próprio para o círculo virar squircle com suavidade */
-  .avatar img,
-  .avatar-glow {
-    border-radius: 9999px;
-    transition: border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--tilt-scale, 1));
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .avatar[data-hover="true"] img,
-  .avatar[data-hover="true"] .avatar-glow {
-    border-radius: 34%;
-  }
-
-  /* Brilho especular que acompanha o ponteiro */
-  .avatar-glow {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    background: radial-gradient(
-      circle at var(--glow-x, 50%) var(--glow-y, 50%),
-      color-mix(in oklab, var(--foreground) 45%, transparent),
-      transparent 55%
-    );
-    opacity: 0;
-    pointer-events: none;
-    mix-blend-mode: soft-light;
-    transition: opacity 0.35s ease;
-  }
-
-  .avatar[data-hover="true"] {
-    border-radius: 34%;
-    box-shadow: 0 0 0 1px var(--border);
-  }
-
-  .avatar[data-hover="true"] .avatar-glow {
-    opacity: 1;
-  }
-
-  .intro h1 {
+  /* Type: one family, used big. The second sentence of a title is the quiet one. */
+  .display {
     color: var(--primary);
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.375;
-    white-space: nowrap;
+    font-size: clamp(2.5rem, 0.9rem + 5.6vw, 6rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    text-wrap: balance;
   }
 
-  .intro h1 span {
-    display: inline-block;
-    animation: enter 0.6s ease both;
+  .heading {
+    max-width: 26ch;
+    color: var(--primary);
+    font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.5rem);
+    font-weight: 620;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
   }
 
-  .intro h1 span:first-child {
-    animation-delay: 0.15s;
-  }
-
-  .intro h1 span:last-child {
-    animation-delay: 0.25s;
-  }
-
-  .intro-role {
-    margin-top: 0.25rem;
-    animation: enter 0.6s ease both;
-    animation-delay: 0.35s;
+  .heading-quiet {
+    display: block;
     color: var(--muted-foreground);
-    font-size: 1rem;
-    line-height: 1.375;
   }
 
-  .intro-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    animation: enter 0.6s ease both;
-    animation-delay: 0.55s;
+  .heading-sm {
+    max-width: none;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    letter-spacing: -0.04em;
   }
 
-  /* Gráfico de contribuições */
-  .activity {
+  /* Opening */
+  .hero {
+    position: relative;
+    overflow-x: clip;
+    isolation: isolate;
+    padding-top: clamp(var(--space-2xl), 8vh, var(--space-4xl));
+    padding-bottom: var(--space-3xl);
+  }
+
+  .hero-glow {
+    position: absolute;
+    z-index: -1;
+    top: -12rem;
+    left: 50%;
+    width: min(70rem, 140vw);
+    height: 46rem;
+    background:
+      radial-gradient(closest-side at 30% 45%, var(--glow), transparent),
+      radial-gradient(closest-side at 72% 60%, color-mix(in oklab, var(--glow) 60%, transparent), transparent);
+    pointer-events: none;
+    translate: -50% 0;
+  }
+
+  .hero-inner {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    align-items: flex-start;
   }
 
-  .activity-top {
+  .hero-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    animation: enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-byline strong {
+    display: block;
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .hero-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 1px var(--border);
+    object-fit: cover;
+  }
+
+  .hero-title {
+    max-width: 100%;
+    hyphens: manual;
+  }
+
+  .hero-line {
+    display: block;
+    animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-line-quiet {
+    color: var(--muted-foreground);
+    animation-delay: 0.12s;
+  }
+
+  .hero-lead {
+    max-width: 40rem;
+    color: var(--muted-foreground);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+    text-wrap: pretty;
+    animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+    animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+  }
+
+  .hero-body {
+    display: grid;
+    width: 100%;
+    margin-top: var(--space-xl);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .hero-art {
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-body {
+      grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+
+    .hero-art {
+      justify-self: end;
+      margin-top: calc(-1 * var(--space-2xl));
+    }
+  }
+
+  /* Sections */
+  .block {
+    padding-block: var(--space-4xl);
+    scroll-margin-top: var(--space-md);
+  }
+
+  .block-compact {
+    padding-block: var(--space-3xl) var(--space-4xl);
+  }
+
+  .block-compact .block-head {
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Architecture: heading and three short layers on the left, the diagram on
+     the right; one column on phones. The markers mirror the diagram. */
+  .architecture {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xl);
+  }
+
+  .architecture-copy {
+    min-width: 0;
+  }
+
+  .architecture .fleet {
+    justify-self: center;
+    max-width: 26rem;
+  }
+
+  .layers {
+    display: grid;
+    gap: var(--space-xl);
+    list-style: none;
+  }
+
+  .layer {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: var(--space-md);
+    row-gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  .layer-title {
+    color: var(--primary);
+    font-size: 1.1875rem;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .layer-text {
+    max-width: 30rem;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    grid-column: 2;
+  }
+
+  .layer-marker {
+    position: relative;
+    width: 2.25rem;
+    height: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+  }
+
+  .layer-agents .layer-marker::after {
+    position: absolute;
+    top: 50%;
+    left: 0.45rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    content: "";
+    translate: 0 -50%;
+  }
+
+  .layer-approval .layer-marker {
+    border: 1.5px dashed var(--accent);
+  }
+
+  .layer-infrastructure .layer-marker {
+    border: 0;
+    background:
+      linear-gradient(var(--peach), var(--peach)) 0 0 / 47% 44% no-repeat,
+      linear-gradient(var(--lilac), var(--lilac)) 100% 0 / 47% 44% no-repeat,
+      linear-gradient(var(--mint), var(--mint)) 0 100% / 47% 44% no-repeat,
+      linear-gradient(var(--sky), var(--sky)) 100% 100% / 47% 44% no-repeat;
+    border-radius: 0.375rem;
+  }
+
+  @media (min-width: 48rem) {
+    .architecture {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      align-items: center;
+      gap: var(--space-2xl);
+    }
+
+    .architecture .heading {
+      font-size: clamp(2rem, 1rem + 2.6vw, 3.5rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .architecture {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      gap: var(--space-3xl);
+    }
+  }
+
+  /* Tinted band, Apple style: a whisper of peach behind the process */
+  .block-muted {
+    background: color-mix(in oklab, var(--peach) 28%, var(--background));
+  }
+
+  .block-head {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .block-head-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .block-head-split {
+      flex-wrap: nowrap;
+    }
+
+    .block-head-split .heading {
+      min-width: 0;
+    }
+  }
+
+  .block-action {
+    flex-shrink: 0;
+    margin-bottom: 0.5em;
+  }
+
+  /* Services: a bento of four frosted cards, two per row, widths alternating */
+  .bento {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    isolation: isolate;
+  }
+
+  .bento::before {
+    position: absolute;
+    z-index: -1;
+    inset: 10% 5%;
+    background:
+      radial-gradient(closest-side at 20% 30%, var(--glow), transparent),
+      radial-gradient(closest-side at 80% 75%, color-mix(in oklab, var(--glow) 70%, transparent), transparent);
+    content: "";
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .service {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Each service opens on its own pastel tile with its illustration */
+  .service-art {
+    display: flex;
+    min-height: 9.5rem;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: calc(var(--radius-lg) - 0.5rem);
+  }
+
+  .service-art .illo {
+    max-width: 19rem;
+  }
+
+  .service-agents .service-art {
+    background: var(--mint);
+  }
+
+  .service-infrastructure .service-art {
+    background: var(--sky);
+  }
+
+  .service-product .service-art {
+    background: var(--peach);
+  }
+
+  .service-routine .service-art {
+    background: var(--butter);
+  }
+
+  .service-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .service-title {
+    color: var(--primary);
+    font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .service-tagline {
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+
+  .service-text {
+    max-width: 36rem;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .service-deliverables {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .service-deliverables li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .service-deliverables li::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: var(--foreground);
+    content: "";
+    opacity: 0.55;
+    translate: 0 -0.125rem;
+  }
+
+  @media (min-width: 48rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service {
+      padding: var(--space-xl) var(--space-xl) var(--space-xl);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .service {
+      padding: 2rem;
+    }
+
+    .service-agents,
+    .service-routine {
+      grid-column: span 7;
+    }
+
+    .service-infrastructure,
+    .service-product {
+      grid-column: span 5;
+    }
+  }
+
+  /* Process: four steps on one track that fills as the section arrives */
+  .steps {
+    --track-fill: color-mix(in oklab, var(--foreground) 45%, transparent);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+    list-style: none;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: var(--space-lg);
+    row-gap: var(--space-xs);
+  }
+
+  .step-marker {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--background);
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    transition:
+      background-color 0.5s ease calc(0.3s + var(--step) * 0.35s),
+      border-color 0.5s ease calc(0.3s + var(--step) * 0.35s),
+      color 0.5s ease calc(0.3s + var(--step) * 0.35s);
+  }
+
+  .step-title {
+    align-self: center;
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  .step-text {
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    grid-column: 2;
+  }
+
+  /* The track: vertical on phones, horizontal from tablets up. Each segment
+     runs from one marker to the next. */
+  .step:not(:last-child)::after {
+    position: absolute;
+    top: 3.25rem;
+    bottom: calc(-1 * var(--space-xl) + 0.5rem);
+    left: calc(1.375rem - 0.5px);
+    width: 1px;
+    background: linear-gradient(var(--track-fill), var(--track-fill)) no-repeat 0 0 / 100% 0%, var(--border);
+    content: "";
+    transition: background-size 0.6s cubic-bezier(0.65, 0, 0.35, 1) calc(0.45s + var(--step) * 0.35s);
+  }
+
+  /* Each step lights up in its own pastel, in order */
+  .steps[data-in="true"] .step-marker {
+    border-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+    background: var(--step-colour);
+    color: var(--foreground);
+  }
+
+  .step:nth-child(1) {
+    --step-colour: var(--lilac);
+  }
+
+  .step:nth-child(2) {
+    --step-colour: var(--mint);
+  }
+
+  .step:nth-child(3) {
+    --step-colour: var(--sky);
+  }
+
+  .step:nth-child(4) {
+    --step-colour: var(--butter);
+  }
+
+  .steps[data-in="true"] .step:not(:last-child)::after {
+    background-size: 100% 100%, auto;
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xl);
+    }
+
+    .step {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      row-gap: var(--space-sm);
+    }
+
+    .step-marker {
+      margin-bottom: var(--space-md);
+      grid-row: auto;
+    }
+
+    .step-title {
+      align-self: start;
+    }
+
+    .step-text {
+      grid-column: 1;
+    }
+
+    .step:not(:last-child)::after {
+      top: 1.375rem;
+      right: calc(-1 * var(--space-xl) + 0.5rem);
+      bottom: auto;
+      left: 3.25rem;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(var(--track-fill), var(--track-fill)) no-repeat 0 0 / 0% 100%, var(--border);
+    }
+
+    .steps[data-in="true"] .step:not(:last-child)::after {
+      background-size: 100% 100%, auto;
+    }
+  }
+
+  /* Principles: plain type on a two-column grid, no boxes */
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl) var(--space-3xl);
+  }
+
+  .principle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border);
+  }
+
+  .principle-title {
+    color: var(--primary);
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  .principle-text {
+    max-width: 34rem;
+    color: var(--muted-foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 48rem) {
+    .principles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Work */
+  .evidence-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .evidence-label::before {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius-pill);
+    background: var(--peach);
+    content: "";
+  }
+
+  #open-source .evidence-label::before {
+    background: var(--lilac);
+  }
+
+  /* Evidence: the job and the open source work, side by side */
+  .evidence {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 56rem) {
+    .evidence {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .evidence-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    scroll-margin-top: 6rem;
+  }
+
+  @media (min-width: 64rem) {
+    .evidence-card {
+      padding: 2.5rem;
+    }
+  }
+
+  .evidence-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
+    gap: var(--space-md);
   }
 
-  .activity-top strong {
-    color: var(--primary);
+  .company-logo,
+  .evidence-count {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+  }
+
+  .company-logo {
+    object-fit: contain;
+  }
+
+  .evidence-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--lilac);
+    color: var(--foreground);
+    font-size: 1.0625rem;
     font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .evidence-title {
+    width: fit-content;
+    color: var(--primary);
+    font-size: 1.375rem;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .evidence-meta {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .evidence-text {
+    max-width: 30rem;
+    color: var(--foreground);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .evidence-link {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  /* Technical base: one quiet list */
+  .stack-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stack-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-xs);
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--border);
+  }
+
+  .stack-row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stack-row dt {
+    color: var(--foreground);
+    font-size: 0.9375rem;
     font-weight: 500;
   }
 
-  .activity-scroll {
-    overflow-x: auto;
-    scrollbar-width: none;
+  .stack-row .tec-row {
+    margin: 0;
   }
 
-  .activity-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Um brilho atravessa a grade de vez em quando, de leve */
-  .activity-track {
-    position: relative;
-    width: max-content;
-  }
-
-  .activity-track::after {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 38%;
-    height: 100%;
-    background: linear-gradient(100deg, transparent, var(--brilho), transparent);
-    content: "";
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Começa só depois que a grade entrou na tela e a onda diagonal passou.
-     Em tela de toque passa uma vez: em loop, mantinha a GPU ocupada a página toda. */
-  .activity-track:has(.activity-grid[data-in="true"])::after {
-    animation: passar-luz 9s cubic-bezier(0.45, 0, 0.3, 1) 1.2s 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .activity-track:has(.activity-grid[data-in="true"])::after {
-      animation-iteration-count: infinite;
+  @media (min-width: 30rem) {
+    .stack-row {
+      grid-template-columns: 9rem 1fr;
+      align-items: center;
     }
   }
 
-  @keyframes passar-luz {
-    0%,
-    6% {
-      opacity: 0;
-      transform: translateX(-110%);
-    }
-    18% {
-      opacity: 1;
-    }
-    44%,
-    100% {
-      opacity: 0;
-      transform: translateX(300%);
-    }
-  }
-
-  .activity-grid {
-    /* 7 linhas de 9px + 6 vãos de 2px: reserva a altura antes das células */
-    min-height: 75px;
-    --cell: 9px;
-    display: grid;
-    width: max-content;
-    grid-auto-columns: var(--cell);
-    grid-auto-flow: column;
-    grid-template-rows: repeat(7, var(--cell));
-    gap: 2px;
-  }
-
-  /* As células do gráfico são criadas por JavaScript, então o estilo precisa
-     ser global: seletor com escopo do Astro não alcança elemento criado em runtime. */
-  .cell {
-    border-radius: 2px;
-    background: var(--cell-0);
-    transition: transform 0.15s ease, background-color 0.3s ease;
-  }
-
-  .cell.vazia {
-    visibility: hidden;
-  }
-
-  .cell[data-level="1"] {
-    background: var(--cell-1);
-  }
-
-  .cell[data-level="2"] {
-    background: var(--cell-2);
-  }
-
-  .cell[data-level="3"] {
-    background: var(--cell-3);
-  }
-
-  .cell[data-level="4"] {
-    background: var(--cell-4);
-  }
-
-  .activity-grid[data-in="true"] .cell {
-    animation: cell-in 0.4s ease both;
-    animation-delay: var(--d, 0s);
-  }
-
-  /* A onda atravessa o gráfico da esquerda para a direita */
-  @keyframes cell-in {
-    from {
-      opacity: 0;
-      transform: scale(0.35);
-    }
-  }
-
-  .activity-grid .cell:hover {
-    transform: scale(1.45);
-  }
-
-  /* Faixa com as iniciais dos meses, alinhada às colunas do gráfico */
-  .activity-months {
-    display: grid;
-    width: max-content;
-    margin-bottom: 0.375rem;
-    grid-auto-columns: 9px;
-    grid-auto-flow: column;
-    gap: 2px;
-    color: var(--muted-foreground);
-    font-size: 0.6875rem;
-    line-height: 1;
-  }
-
-  .activity-months span {
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .activity-legend {
+  .repo-chips {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.25rem;
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    list-style: none;
   }
 
-  .activity-legend .cell {
-    width: 9px;
-    height: 9px;
+  .repo-chips li {
+    min-width: 0;
+    max-width: 100%;
   }
 
-  .legenda-marco + span {
-    margin-right: 0.25rem;
-  }
-
-  .legenda-marco {
+  .repo-chip {
     display: inline-flex;
+    max-width: 100%;
+    min-height: 2.25rem;
     align-items: center;
-    gap: 0.375rem;
-    margin-right: auto;
+    gap: var(--space-xs);
+    padding-inline: var(--space-sm) 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   }
 
-  .legenda-marco .marco {
-    width: 9px;
-  }
-
-  /* Faixa de marcos: um traço sob cada semana em que algo foi entregue */
-  .activity-marcos {
-    display: grid;
-    width: max-content;
-    height: 0.5rem;
-    margin-top: 0.3125rem;
-    align-items: start;
-    grid-auto-columns: 9px;
-    grid-auto-flow: column;
-    gap: 2px;
-  }
-
-  .marco {
-    display: block;
-    height: 3px;
-    border-radius: 1px;
-    background: var(--muted-foreground);
-    transition: background-color 0.15s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .activity-marcos .marco {
-    cursor: default;
-  }
-
-  .activity-marcos .marco:hover,
-  .marco[data-destaque="true"] {
-    background: var(--foreground);
-    transform: scaleY(1.7);
-  }
-
-  /* Com algo em foco, o resto da grade recua e os dias ligados acendem */
-  .activity-grid[data-focando="true"] .cell {
-    opacity: 0.25;
-  }
-
-  .activity-grid[data-focando="true"] .cell[data-destaque="true"] {
-    opacity: 1;
-    outline: 1px solid var(--foreground);
-    outline-offset: 1px;
-  }
-
-  .activity-grid .cell {
-    transition: transform 0.15s ease, background-color 0.3s ease, opacity 0.2s ease;
-  }
-
-  .os-linha[data-destaque="true"] {
-    background: var(--muted);
+  .repo-chip:hover {
+    border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+    background: color-mix(in oklab, var(--accent) 10%, transparent);
     color: var(--primary);
   }
 
-  .activity-legend span:last-child {
-    margin-left: 0.25rem;
-  }
-
-  .activity-tip {
-    position: fixed;
-    z-index: 60;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    background: var(--card);
-    color: var(--foreground);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    /* a data e cada entrega do dia vêm em linhas próprias */
-    white-space: pre;
-    opacity: 0;
-    pointer-events: none;
-    translate: -50% calc(-100% - 8px);
-    transition: opacity 0.15s;
-  }
-
-  .activity-tip[data-visible="true"] {
-    opacity: 1;
-  }
-
-  .usos-link {
-    align-self: flex-start;
-  }
-
-  .brand-icon {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    margin-right: 0.375rem;
-    margin-left: 0.125rem;
-    border-radius: 9999px;
-    vertical-align: -3px;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .link-brand:hover .brand-icon {
-    transform: rotate(-8deg) scale(1.12);
-  }
-
-  .pagina-home {
-    padding-block: 3.5rem;
-  }
-
-  @media (max-width: 30rem) {
-    h1 {
-      white-space: normal;
-    }
-  }
-
-  /* Botão de copiar: o clipboard vira certo e o rótulo troca subindo */
-  .botao-copiar {
-    position: relative;
-  }
-
-  .copiar-icones {
-    position: relative;
-    display: inline-flex;
+  .repo-chip .tec-icon {
     width: 0.875rem;
     height: 0.875rem;
     flex-shrink: 0;
-    margin-right: 0.375rem;
+    fill: currentColor;
+  }
+
+  .repo-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--foreground);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .repo-count {
+    display: inline-flex;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  /* Closing: the strongest call on the page */
+  .closing {
+    padding-bottom: var(--space-4xl);
+    scroll-margin-top: var(--space-md);
+  }
+
+  /* A pastel panel (lilac into peach): the only large coloured surface on
+     the page. On it, text stays in the ink colour to keep AA contrast. */
+  .closing-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xl);
+    overflow: hidden;
+    padding: var(--space-3xl) var(--space-lg) var(--space-xl);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 85% 20%, color-mix(in oklab, var(--peach) 80%, transparent), transparent 55%),
+      linear-gradient(140deg, var(--lilac), color-mix(in oklab, var(--lilac) 45%, var(--peach)));
+    color: var(--foreground);
+    isolation: isolate;
+  }
+
+  .closing-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .closing-art {
+    width: 100%;
+    max-width: 15rem;
+  }
+
+  @media (min-width: 56rem) {
+    .closing-art {
+      max-width: 22rem;
+    }
+  }
+
+  .closing-title {
+    max-width: 100%;
+    font-size: clamp(2.5rem, 1rem + 4.6vw, 4.75rem);
+  }
+
+  .closing-text {
+    max-width: 34rem;
+    text-wrap: pretty;
+    margin-top: var(--space-lg);
+    color: var(--foreground);
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+    line-height: 1.5;
+  }
+
+  .closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-2xl);
+  }
+
+  .closing-actions .button:not(.button-primary) {
+    border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    background: color-mix(in oklab, var(--card) 55%, transparent);
+  }
+
+  .closing-actions .button:not(.button-primary):hover {
+    background: var(--card);
+  }
+
+  .closing-address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-lg);
+    margin-top: var(--space-lg);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .closing-email {
+    display: inline-flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+  }
+
+  .button-sm {
+    min-height: 2.25rem;
+    padding-inline: var(--space-md);
+    font-size: 0.875rem;
+  }
+
+  .closing-address .button {
+    border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    background: color-mix(in oklab, var(--card) 55%, transparent);
+  }
+
+  .closing-address .button:hover {
+    background: var(--card);
+  }
+
+  .closing-location {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .closing-location .contact-icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  .closing-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+    list-style: none;
+  }
+
+  .closing-channels .link {
+    gap: var(--space-xs);
+    min-height: 2rem;
+    color: var(--foreground);
+  }
+
+  .contact-icon {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  @media (min-width: 48rem) {
+    .closing-panel {
+      padding: var(--space-3xl) var(--space-3xl) var(--space-xl);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .closing-panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      align-items: center;
+    }
+
+    .closing-channels {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .hero-actions,
+    .closing-actions {
+      align-self: stretch;
+    }
+
+    .hero-actions .button,
+    .closing-actions .button {
+      width: 100%;
+      padding-inline: var(--space-md);
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .hero-actions .button-lg,
+    .closing-actions .button-lg {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Copy button: the clipboard becomes a check and the label slides up */
+  .copiar-icones {
+    position: relative;
+    display: inline-flex;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
   }
 
   .copiar-icones svg {
@@ -739,11 +1355,11 @@ const dadosGrafico = {
     inset: 0;
     width: 100%;
     height: 100%;
-    margin: 0;
     transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .copiar-certo {
+    color: var(--accent);
     opacity: 0;
     transform: scale(0.5) rotate(-12deg);
   }
@@ -758,116 +1374,36 @@ const dadosGrafico = {
     transform: none;
   }
 
+  /* When the clipboard is blocked the label shows the address itself: it
+     may break anywhere and is selectable in one tap, never cut off */
   .copiar-rotulo {
     display: inline-flex;
+    min-width: 0;
     overflow: hidden;
   }
 
   .copiar-rotulo span {
-    animation: rotulo-entra 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 
-  @keyframes rotulo-entra {
+  .botao-copiar[data-fallback="true"] .copiar-rotulo span {
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+
+  .copiar-rotulo span {
+    animation: label-swap 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes label-swap {
     from {
       opacity: 0;
       transform: translateY(0.6em);
     }
   }
-
-  /* Open source na home: uma linha por repositório, sem descrição */
-  .os-bloco {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .os-rotulo {
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 400;
-  }
-
-  .os-lista {
-    list-style: none;
-  }
-
-  .os-linha {
-    display: flex;
-    align-items: center;
-    padding: 0.375rem 0.5rem;
-    margin-inline: -0.5rem;
-    border-radius: 0.375rem;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    gap: 0.625rem;
-    transition: background-color 0.15s, color 0.15s;
-  }
-
-  .os-linha:hover {
-    background: var(--muted);
-    color: var(--primary);
-  }
-
-  .os-nome {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--primary);
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .os-meta {
-    margin-left: auto;
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-
-  /* Contato: ícone antes do texto, colorido no hover. Todos traçados, do
-     Tabler, para a coluna ter um peso só. */
-  .contato {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4375rem;
-  }
-
-  .contato-icone {
-    width: 0.9375rem;
-    height: 0.9375rem;
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.6;
-    transition: color 0.25s ease;
-  }
-
-
-  :root[data-theme="dark"] .contato:hover .contato-icone {
-    color: var(--marca-escura);
-  }
-
-  :root[data-theme="light"] .contato:hover .contato-icone {
-    color: var(--marca-clara);
-  }
-
-  /* Marca da empresa antes do cargo, como na bio */
-  .empresa-logo {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    margin-right: 0.4375rem;
-    border-radius: 4px;
-    object-fit: contain;
-    vertical-align: -3px;
-  }
-
 </style>
 
 <script>
-  import "../scripts/avatar";
   import "../scripts/copiar-email";
-  import "../scripts/contribuicoes";
 </script>
