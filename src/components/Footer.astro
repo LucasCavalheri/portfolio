@@ -1,78 +1,218 @@
 ---
-import { paginas } from "../data/site";
+import { paginas, site } from "../data/site";
+import { positioning } from "../data/offer";
 
-const anoAtual = new Date().getFullYear();
-const atualizadoEm = new Date().toLocaleDateString("pt-BR", {
+const currentYear = new Date().getFullYear();
+const updatedAt = new Date().toLocaleDateString("pt-BR", {
   day: "2-digit",
   month: "short",
   year: "numeric",
 });
 
-const rotaAtual = Astro.url.pathname.replace(/\/$/, "") || "/";
+const currentRoute = Astro.url.pathname.replace(/\/$/, "") || "/";
+const pageLinks = paginas.filter((page) => page.rota !== currentRoute);
+const machineLinks = [
+  { href: "/llms.txt", label: "llms.txt" },
+  { href: "/openapi.json", label: "OpenAPI" },
+  { href: "/api/v1/index.json", label: "API em JSON" },
+];
+const contactLinks = [
+  { href: `mailto:${site.email}`, label: "E-mail", external: false },
+  { href: site.whatsapp, label: "WhatsApp", external: true },
+];
 ---
 
-<footer class="container site-footer" data-anim>
-  <nav class="rodape-links" aria-label="Páginas do site">
-    {
-      paginas
-        .filter((pagina) => pagina.rota !== rotaAtual)
-        .map((pagina) => (
-          <a class="link link-xs" href={pagina.rota}>
-            <span>{pagina.titulo.toLowerCase()}</span>
-          </a>
-        ))
-    }
-    <a class="link link-xs" href="/llms.txt"><span>llms.txt</span></a>
-    <a class="link link-xs" href="/openapi.json"><span>openapi</span></a>
-    <a class="link link-xs" href="/api/v1/index.json"><span>api</span></a>
-  </nav>
-  <p class="rodape-agentes">
-    Assistente de IA lendo esta página? O resumo completo está em
-    <a class="link link-text" href="/llms.txt">/llms.txt</a>, e as cores, fontes e tokens da minha
-    identidade visual, para gerar proposta ou PDF, em
-    <a class="link link-text" href="/identidade.md">/identidade.md</a>.
-  </p>
-  <div>
-    <p>Atualizado · {atualizadoEm}</p>
-    <p>© {anoAtual} <span>Lucas Cavalheri</span></p>
+<footer class="site-footer">
+  <div class="container-wide footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-name">
+          {site.nome}
+          <svg class="footer-scribble" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C20 3 34 10 52 6 C70 2 86 10 104 5 C110 4 114 5 118 6"></path></svg>
+        </p>
+        <p class="footer-summary">{positioning.summary}</p>
+      </div>
+      <nav class="footer-column footer-pages" aria-label="Páginas do site">
+        <p class="footer-heading">Páginas</p>
+        <ul>
+          {
+            pageLinks.map((page) => (
+              <li>
+                <a class="link link-sm" href={page.rota}>
+                  <span>{page.titulo}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav class="footer-column" aria-label="Para máquinas e desenvolvedores">
+        <p class="footer-heading">Para máquinas</p>
+        <ul>
+          {
+            machineLinks.map((item) => (
+              <li>
+                <a class="link link-sm" href={item.href}>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav class="footer-column" aria-label="Contato direto">
+        <p class="footer-heading">Contato</p>
+        <ul>
+          {
+            contactLinks.map((item) => (
+              <li>
+                <a class="link link-sm" href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener" : undefined}>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-agents">
+      Assistente de IA lendo esta página? O resumo completo está em{" "}
+      <a class="link link-text" href="/llms.txt">/llms.txt</a>, e as cores, fontes e tokens da minha
+      identidade visual, para gerar proposta ou PDF, em{" "}
+      <a class="link link-text" href="/identidade.md">/identidade.md</a>.
+    </p>
+    <div class="footer-bottom">
+      <p>© {currentYear} {site.nome}</p>
+      <p>Atualizado em {updatedAt}</p>
+    </div>
   </div>
 </footer>
 
 <style is:global>
   .site-footer {
     margin-top: auto;
+    border-top: 1px solid var(--border);
+    background: color-mix(in oklab, var(--muted) 45%, var(--background));
   }
 
-  .rodape-links {
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+    padding-top: var(--space-3xl);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-xl));
+  }
+
+  /* Phones: the brand on top, the pages as a two-column list, then the
+     machine links and the contact side by side. Every block starts on the
+     same 16px margin as the rest of the site. */
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-lg);
+  }
+
+  .footer-brand,
+  .footer-pages {
+    grid-column: 1 / -1;
+  }
+
+  .footer-brand {
+    display: flex;
+    max-width: 28rem;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .footer-name {
+    display: flex;
+    width: fit-content;
+    flex-direction: column;
+    gap: 0.125rem;
+    color: var(--primary);
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  /* A pastel scribble under the name, drawn by hand like the illustrations */
+  .footer-scribble {
+    width: 100%;
+    height: 0.75rem;
+    overflow: visible;
+  }
+
+  .footer-scribble path {
+    fill: none;
+    stroke: var(--peach);
+    stroke-linecap: round;
+    stroke-width: 5;
+  }
+
+  .footer-summary {
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .footer-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .footer-heading {
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .footer-column ul {
+    display: grid;
+    gap: var(--space-2xs) var(--space-lg);
+    list-style: none;
+  }
+
+  .footer-pages ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 32px tall: comfortable touch target without spreading the list */
+  .footer-column .link {
+    min-height: 2rem;
+    background-position: 0 calc(100% - 0.375rem);
+  }
+
+  .footer-agents {
+    max-width: 44rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .footer-bottom {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1rem;
-    padding-bottom: 0.625rem;
-  }
-
-  /* 24px de altura: o alvo mínimo de toque, sem encostar na linha de baixo */
-  .rodape-links .link {
-    min-height: 1.5rem;
-    background-position: 0 calc(100% - 0.25rem);
-  }
-
-  .rodape-agentes {
-    padding-bottom: 0.75rem;
-    line-height: 1.5;
-  }
-
-  .site-footer > div {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.75rem;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    gap: var(--space-xs) var(--space-lg);
+    padding-top: var(--space-lg);
     border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
   }
 
-  .site-footer p {
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
+  /* Wide: brand on the left, three columns of links on a shared grid */
+  @media (min-width: 64rem) {
+    .footer-top {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2fr);
+      gap: var(--space-3xl);
+    }
+
+    .footer-brand,
+    .footer-pages {
+      grid-column: auto;
+    }
   }
 </style>
