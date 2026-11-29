@@ -1,44 +1,21 @@
 // Projetos, experiências e a stack em destaque: a home e as versões em
 // markdown leem daqui, para não existir o mesmo texto em dois lugares.
-import { tec } from "./tec.js";
+import { tec, type Tecnologia } from "./tec.js";
 
-export const projetos = [
-  {
-    nome: "HuskMap",
-    tipo: "Open source",
-    descricao:
-      "Mapa do que agentes de código como Claude Code, Codex e Cursor deixam no disco: worktrees, node_modules, sessões e caches. Protege o trabalho não salvo e manda o resto para a lixeira. App desktop, TUI e CLI para Linux, em Rust.",
-    tec: [tec.rust, tec.astro, tec.githubActions],
-    licenca: "MIT",
-    site: "https://huskmap.lucascavalheri.com.br",
-    repo: "https://github.com/LucasCavalheri/huskmap",
-    codigoPrivado: false,
-  },
-  {
-    nome: "TunnelYard",
-    tipo: "Open source",
-    descricao:
-      "App desktop nativo para gerenciar várias conexões FortiGate SSL VPN no Linux, sem terminal como root: openfortivpn com PolicyKit por baixo. Reescrito de Electron para Rust.",
-    tec: [tec.rust, tec.astro, tec.githubActions],
-    licenca: "MIT",
-    site: "https://tunnelyard.lucascavalheri.com.br",
-    repo: "https://github.com/LucasCavalheri/tunnel-yard",
-    codigoPrivado: false,
-  },
-  {
-    nome: "Meigana",
-    tipo: "Cliente",
-    descricao: "Loja online completa, do catálogo ao checkout.",
-    tec: [tec.ruby, tec.rails, tec.postgres],
-    licenca: "",
-    site: "",
-    repo: "",
-    codigoPrivado: true,
-  },
-];
+export type Project = {
+  nome: string;
+  tipo: string;
+  descricao: string;
+  tec: Tecnologia[];
+  licenca: string;
+  site: string;
+  repo: string;
+  codigoPrivado: boolean;
+};
 
-// O que eu mantenho com código aberto: os projetos públicos da lista acima.
-export const projetosAbertos = projetos.filter((p) => !p.codigoPrivado);
+// No project showcase anymore: the portfolio sells services, not side projects.
+// The list stays (empty) because the public API and its CLI still expose it.
+export const projetos: Project[] = [];
 
 // PRs meus que foram mergeados em projetos de terceiros, agrupados por
 // repositório. `versao` vem do prefixo [13.x] que o Laravel usa no título.
@@ -125,20 +102,20 @@ export const experiencias = [
     tec: [tec.javascript, tec.typescript, tec.react, tec.next, tec.vue, tec.node, tec.mongo],
   },
   {
-    cargo: "Desenvolvedor Freelancer, projetos independentes",
+    cargo: "Engenheiro de IA aplicada, freelancer",
     logo: "/favicon.svg",
     site: "github.com/LucasCavalheri",
     url: "https://github.com/LucasCavalheri",
     periodo: "2022 — hoje",
-    evidencia: "Produtos sob medida para pessoas e negócios, do primeiro rascunho ao que fica no ar.",
+    evidencia: "Agentes, automações e a infraestrutura de IA para pessoas e negócios, do diagnóstico ao que fica rodando.",
     tec: [tec.javascript, tec.typescript, tec.react, tec.next, tec.vue, tec.node, tec.postgres],
   },
 ];
 
 // Home fica com o essencial; /usos tem a lista completa.
 export const stack = [
+  { nome: "IA", itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex] },
   { nome: "Linguagens", itens: [tec.javascript, tec.typescript] },
   { nome: "Front-end", itens: [tec.react, tec.next, tec.vue, tec.tailwind] },
   { nome: "Back-end", itens: [tec.node, tec.bun, tec.rails, tec.laravel] },
-  { nome: "IA", itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex] },
-];
+  ];

@@ -1,16 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Projeto from "../components/Projeto.astro";
 import RepoOpenSource from "../components/RepoOpenSource.astro";
-import { contribuicoes, projetosAbertos } from "../data/conteudo";
+import { contribuicoes } from "../data/conteudo";
 
 const totalPrs = contribuicoes.reduce((soma, c) => soma + c.prs.length, 0);
 ---
 
 <Layout
   title="Open source — Lucas Cavalheri"
-  description="Projetos open source que Lucas Cavalheri mantém e os pull requests dele mergeados em repositórios como Laravel, nojs e chakra-ui."
-  tecnologias={[...projetosAbertos.flatMap((p) => p.tec), ...contribuicoes.map((c) => c.tec)]}
+  description="Pull requests de Lucas Cavalheri mergeados em repositórios como Laravel, nojs e chakra-ui."
+  tecnologias={contribuicoes.map((c) => c.tec)}
 >
   <main class="container pagina-open-source">
     <section class="section">
@@ -18,23 +17,8 @@ const totalPrs = contribuicoes.reduce((soma, c) => soma + c.prs.length, 0);
         <h1 class="section-title" style="view-transition-name: titulo-open-source">open source<span class="dot">.</span></h1>
       </div>
       <p class="pagina-resumo" data-anim>
-        Projetos que mantenho com código aberto e pull requests mergeados em repositórios de
-        terceiros.
+        Pull requests meus mergeados em repositórios de terceiros.
       </p>
-    </section>
-
-    <section class="section" id="mantenho">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">projetos<span class="dot">.</span></h2>
-        <a class="anchor" href="#mantenho" aria-label="Link para projetos">#</a>
-      </div>
-      <div class="rows">
-        {
-          projetosAbertos.map((projeto, i) => (
-            <Projeto projeto={projeto} transicao data-anim style={`--stagger: ${i * 0.07}s`} />
-          ))
-        }
-      </div>
     </section>
 
     <section class="section" id="contribuicoes">

@@ -5,6 +5,11 @@ import { tec } from "../data/tec";
 
 const grupos = [
   {
+    nome: "IA",
+    nota: "Agentes e modelos no dia a dia e nos projetos dos clientes, sempre com uma pessoa revisando o que importa.",
+    itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex],
+  },
+  {
     nome: "Linguagens",
     nota: "TypeScript em tudo que é novo. Ruby e PHP quando o projeto pede.",
     itens: [tec.javascript, tec.typescript, tec.ruby, tec.php],
@@ -40,11 +45,6 @@ const grupos = [
     itens: [tec.git, tec.github, tec.docker, tec.vscode, tec.insomnia, tec.npm],
   },
   {
-    nome: "IA",
-    nota: "Agentes de código no dia a dia, sempre com revisão minha antes do commit.",
-    itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex],
-  },
-  {
     nome: "Sistema",
     nota: "Linux no desktop e no servidor, o que aproxima o ambiente de desenvolvimento da produção.",
     itens: [tec.ubuntu, tec.fedora],
@@ -59,7 +59,7 @@ const grupos = [
 
 <Layout
   title="Usos — Lucas Cavalheri"
-  description="Linguagens, frameworks e ferramentas que Lucas Cavalheri, desenvolvedor web full stack pleno, usa no dia a dia."
+  description="Linguagens, frameworks e ferramentas que Lucas Cavalheri, engenheiro de IA aplicada e desenvolvedor full stack, usa no dia a dia."
   tecnologias={grupos.flatMap((g) => g.itens)}
 >
   <main class="container pagina-usos">

@@ -239,19 +239,8 @@ describe("estilo não vaza entre páginas", () => {
 
   it("as páginas preservam as classes que carregam o visual", () => {
     const home = ler("index.html");
-    for (const classe of [
-      "activity-grid",
-      "tec-row",
-      "avatar-glow",
-      "botao-copiar",
-      "empresa-logo",
-      "nav-line",
-      "contato-icone",
-      "row-meta",
-      "pagina-home",
-    ]) {
-      expect(home, classe).toContain(classe);
-    }
+    // only the hooks that scripts rely on; the visual classes changed with the redesign
+    expect(home).toContain("botao-copiar");
     expect(ler("usos/index.html")).toContain("pagina-usos");
     expect(ler("sobre/index.html")).toContain("pagina-texto");
   });

@@ -5,11 +5,12 @@ export const site = {
   url: "https://lucascavalheri.com.br",
   nome: "Lucas Cavalheri",
   nomeCompleto: "Lucas Carvalho Cavalheri",
-  cargo: "Desenvolvedor Web Full Stack Pleno",
+  cargo: "Engenheiro de IA aplicada e desenvolvedor full stack",
+  cargoInline: "engenheiro de IA aplicada e desenvolvedor full stack",
   descricao:
-    "Desenvolvedor web full stack pleno com mais de quatro anos de experiência. Trabalha no dia a dia com TypeScript de ponta a ponta: React e Next.js na interface, Node.js com Fastify e NestJS no servidor, PostgreSQL e MongoDB nos dados. Também entrega em Ruby on Rails, escreve apps desktop em Rust e tem contribuições mergeadas no Laravel.",
+    "Freelancer de IA aplicada: implanto agentes, automações e a infraestrutura por trás deles no produto, na equipe e na rotina de quem quer usar inteligência artificial de verdade. Traz mais de quatro anos de engenharia full stack em TypeScript, com integrações de CRM e ERP em produção.",
   resumoCurto:
-    "Portfólio de Lucas Cavalheri, desenvolvedor web full stack pleno em TypeScript, React, Next.js e Node.js.",
+    "Lucas Cavalheri, freelancer de IA aplicada: agentes, automações e a infraestrutura para a IA funcionar no seu produto e na sua rotina.",
   email: "lucas.dev.carvalho@gmail.com",
   telefone: "+5519999031230",
   telefoneLegivel: "+55 (19) 99903-1230",
@@ -31,23 +32,23 @@ export const site = {
   },
   // Serve o item "when to use" do llms.txt: casos em que faz sentido me chamar
   bomPara: [
+    "Agentes de IA e automações para tarefas repetitivas ou difíceis, com orquestração e aprovação humana",
+    "Infraestrutura de IA: integração com CRM, ERP e APIs, avaliação de qualidade, monitoramento, custo e LGPD",
+    "Recursos de IA dentro de um produto web existente ou novo",
+    "Configurar o ambiente e os fluxos de IA de uma pessoa ou equipe, com treinamento prático",
     "Aplicações web full stack em TypeScript, do banco de dados à interface",
-    "APIs REST em Node.js com Fastify ou NestJS, incluindo autenticação e testes",
     "Integrações entre sistemas e serviços de terceiros, como HubSpot e ERPs",
-    "Painéis administrativos e telas internas em React ou Next.js",
-    "Sites institucionais e landing pages rápidas, com Astro ou Next.js",
-    "Resgate de projeto legado em JavaScript que precisa de tipagem e manutenção",
   ],
   naoAtende: [
+    "Treinar ou ajustar modelos de machine learning do zero",
     "Aplicações nativas para iOS ou Android",
     "Back-end em Java ou .NET",
     "Design gráfico e identidade visual do zero, sem par de design",
-    "Ciência de dados, modelos de machine learning e infraestrutura de dados",
   ],
 } as const;
 
 export const paginas = [
-  { rota: "/", titulo: "Início", resumo: "Perfil, projetos, experiência e stack" },
+  { rota: "/", titulo: "Início", resumo: "Serviços de IA, processo, trabalhos e contato" },
   { rota: "/sobre", titulo: "Sobre", resumo: "Trajetória, como trabalho e o que procuro" },
   { rota: "/contato", titulo: "Contato", resumo: "E-mail, WhatsApp, redes e tempo de resposta" },
   {

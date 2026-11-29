@@ -26,7 +26,7 @@ const paginas = [
   "/identidade",
   "/desenvolvedores",
   "/privacidade",
-  "/#projetos",
+  "/#trabalhos",
   "/#experiencia",
   "/#open-source",
   "/#contato",

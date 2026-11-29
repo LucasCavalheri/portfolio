@@ -67,7 +67,8 @@ describe("API pública", () => {
     for (const arquivo of ["api/v1/projetos.json", "api/v1/experiencia.json"]) {
       const lista = lerJson(arquivo);
       expect(Array.isArray(lista)).toBe(true);
-      expect(lista.length).toBeGreaterThan(0);
+      // the portfolio no longer showcases projects, so only experience must have items
+      if (arquivo.includes("experiencia")) expect(lista.length).toBeGreaterThan(0);
       for (const item of lista) {
         expect(item.tecnologias.length).toBeGreaterThan(0);
         for (const t of item.tecnologias) {
@@ -570,9 +571,9 @@ describe("migração do portfólio anterior", () => {
   it("as rotas antigas respondem 301, não 404", () => {
     // 404 não diz para onde foi; 301 troca a entrada no índice do buscador
     const esperados: Record<string, string> = {
-      "/projects": "/#projetos",
-      "/projetos": "/#projetos",
-      "/projects/:slug": "/#projetos",
+      "/projects": "/#trabalhos",
+      "/projetos": "/#trabalhos",
+      "/projects/:slug": "/#trabalhos",
       "/services": "/sobre",
       "/blog": "/",
       "/en": "/",

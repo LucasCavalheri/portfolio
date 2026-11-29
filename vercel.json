@@ -202,22 +202,22 @@
   "redirects": [
     {
       "source": "/projects",
-      "destination": "/#projetos",
+      "destination": "/#trabalhos",
       "statusCode": 301
     },
     {
       "source": "/projetos",
-      "destination": "/#projetos",
+      "destination": "/#trabalhos",
       "statusCode": 301
     },
     {
       "source": "/projects/:slug",
-      "destination": "/#projetos",
+      "destination": "/#trabalhos",
       "statusCode": 301
     },
     {
       "source": "/projetos/:slug",
-      "destination": "/#projetos",
+      "destination": "/#trabalhos",
       "statusCode": 301
     },
     {

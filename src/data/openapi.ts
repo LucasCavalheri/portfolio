@@ -262,7 +262,7 @@ export const openapi = () => ({
         type: "object",
         required: ["nome", "tipo", "descricao", "tecnologias"],
         properties: {
-          nome: { type: "string", example: "TunnelYard" },
+          nome: { type: "string", example: "Meigana" },
           tipo: { type: "string", example: "Produto próprio" },
           descricao: { type: "string" },
           repositorio: { type: ["string", "null"], format: "uri" },
