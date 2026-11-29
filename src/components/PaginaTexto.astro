@@ -1,6 +1,7 @@
 ---
 // Casca das páginas de texto: sobre, contato, privacidade e 404.
 import Layout from "../layouts/Layout.astro";
+import PageDoodle from "./illustrations/PageDoodle.astro";
 
 interface Props {
   titulo: string;
@@ -10,13 +11,15 @@ interface Props {
 }
 
 const { titulo, tituloPagina, descricao, resumo } = Astro.props;
+const route = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <Layout title={tituloPagina} description={descricao}>
   <main class="container pagina-texto">
     <article class="section">
+      <PageDoodle route={route} />
       <div class="section-head" data-anim>
-        <h1 class="section-title">{titulo}<span class="dot">.</span></h1>
+        <h1 class="section-title page-title">{titulo}<span class="dot">.</span></h1>
       </div>
       <p class="pagina-resumo" data-anim>{resumo}</p>
       <div class="texto" data-anim>
@@ -32,84 +35,96 @@ const { titulo, tituloPagina, descricao, resumo } = Astro.props;
 
 <style is:global>
   .pagina-texto {
-    padding-block: 3.5rem;
+    padding-block: var(--space-3xl) var(--space-4xl);
+  }
+
+  .pagina-texto > .section {
+    gap: var(--space-lg);
   }
 
   .pagina-resumo {
+    max-width: 36rem;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.625rem;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.55;
   }
 
   .texto {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
   }
 
   .texto :where(h2) {
     color: var(--primary);
-    font-family: var(--heading);
-    font-size: 1.125rem;
-    font-style: italic;
-    font-weight: 500;
+    font-size: 1.375rem;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .texto h2::first-letter {
+    text-transform: uppercase;
   }
 
   .texto :where(h2:not(:first-child)) {
-    margin-top: 0.5rem;
+    margin-top: var(--space-xl);
   }
 
   .texto :where(p),
   .texto :where(li) {
     color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.625rem;
-  }
-
-  .texto :where(p + p) {
-    margin-top: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.7;
   }
 
   .texto :where(strong) {
-    color: var(--primary);
-    font-weight: 500;
+    color: var(--foreground);
+    font-weight: 600;
   }
 
   .texto :where(ul) {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--space-xs);
     margin: 0;
-    padding-left: 1.125rem;
+    padding-left: var(--space-lg);
   }
 
   .texto :where(li) {
     list-style: disc;
   }
 
+  .texto li::marker {
+    color: var(--muted-foreground);
+  }
+
   .texto :where(dl) {
     display: grid;
-    gap: 0.5rem 1rem;
+    gap: var(--space-xs) var(--space-md);
   }
 
   .texto :where(dt) {
-    color: var(--primary);
-    font-size: 0.875rem;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 500;
   }
 
   .texto :where(dd) {
     margin: 0;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
 
-  .link-sm {
+  .pagina-texto .link-sm {
     align-self: flex-start;
+    margin-top: var(--space-xl);
   }
 
   @media (min-width: 40rem) {
     .texto :where(dl) {
-      grid-template-columns: 7rem 1fr;
+      grid-template-columns: 8rem 1fr;
     }
   }
 </style>

@@ -1,48 +1,50 @@
 ---
 ---
 
-<button id="scroll-top" type="button" aria-label="Voltar ao topo" data-visible="false">
+<button id="scroll-top" class="glass" type="button" aria-label="Voltar ao topo" data-visible="false">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
 </button>
 
 <style is:global>
-  /* Escondido por padrão: qualquer estado de destaque precisa vir depois,
-     senão empata na especificidade e o botão aparece antes do primeiro scroll. */
+  /* Hidden by default: any highlighted state must come after this rule, or it
+     ties on specificity and the button shows before the first scroll. */
   #scroll-top {
     position: fixed;
     z-index: 50;
-    right: 1rem;
-    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    right: var(--space-md);
+    bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
     display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 0.5rem;
-    background: var(--muted);
+    border-radius: var(--radius-pill);
     color: var(--foreground);
     opacity: 0;
     pointer-events: none;
-    transition: background-color 0.3s, opacity 0.3s;
+    transition: opacity 0.3s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(6px);
   }
 
   #scroll-top svg {
-    width: 1rem;
-    height: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
-    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
   }
 
   #scroll-top[data-visible="true"] {
     opacity: 1;
     pointer-events: auto;
+    transform: none;
   }
 
-  /* Discreto só enquanto a leitura desce; ao parar volta a ficar nítido */
+  /* Discreet only while reading down; it comes back when scrolling stops */
   #scroll-top[data-visible="true"][data-dim="true"] {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 
   #scroll-top[data-visible="true"]:hover,
@@ -50,16 +52,10 @@
     opacity: 1;
   }
 
-  @media (min-width: 40rem) {
-    #scroll-top {
-      bottom: 1rem;
-    }
-  }
-
   @media (min-width: 64rem) {
     #scroll-top {
-      right: 2rem;
-      bottom: 2rem;
+      right: var(--space-xl);
+      bottom: var(--space-xl);
     }
   }
 </style>

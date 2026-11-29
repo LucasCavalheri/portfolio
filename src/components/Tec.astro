@@ -5,9 +5,11 @@ import type { Tecnologia } from "../data/tec";
 interface Props {
   item: Tecnologia;
   label?: boolean;
+  /** false shows the name only, without the brand icon (and without its sprite weight) */
+  icon?: boolean;
 }
 
-const { item, label = false } = Astro.props;
+const { item, label = false, icon = true } = Astro.props;
 
 // simple-icons entrega o hex sem cerquilha
 const marca = item.hex.startsWith("#") ? item.hex : `#${item.hex}`;
@@ -22,7 +24,7 @@ const marca = item.hex.startsWith("#") ? item.hex : `#${item.hex}`;
   data-sobre={item.sobre}
   style={`--marca-escura: ${legivel(marca, FUNDO_ESCURO)}; --marca-clara: ${legivel(marca, FUNDO_CLARO)}`}
 >
-  <svg class="tec-icon" aria-hidden="true"><use href={`#i-${item.id}`} /></svg>
+  {icon && <svg class="tec-icon" aria-hidden="true"><use href={`#i-${item.id}`} /></svg>}
   {label && <span>{item.nome}</span>}
   <span class="sr-only">{label ? item.sobre : `${item.nome}. ${item.sobre}`}</span>
 </a>

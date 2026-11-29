@@ -15,15 +15,13 @@ import ScrollTop from "../components/ScrollTop.astro";
 import SpriteTec from "../components/SpriteTec.astro";
 import { cssTemas, fundo } from "../data/identidade";
 import { paginas } from "../data/site";
+// One family only (Geist) since the redesign: the italic serif is gone.
 // Fontes servidas pelo próprio domínio: uma origem a menos no caminho crítico
 // Só o subconjunto latin, que já cobre o português: os outros alfabetos
 // somavam 15 @font-face e 23 KB de CSS em cada página. A Geist variável não
 // publica um CSS só de latin, então a declaração dela fica no <style> abaixo.
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import serifUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
 import "@fontsource/geist-mono/latin-400.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
 
 const { title, description, tecnologias = [], comContatos = false } = Astro.props;
 
@@ -155,7 +153,6 @@ const dadosEstruturados = {
       is:inline
       set:html={`@font-face{font-family:"Geist Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(${geistUrl}) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`}
     />
-    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -250,7 +247,6 @@ const dadosEstruturados = {
   </head>
   <body>
     <SpriteTec tecnologias={tecnologias} contatos={comContatos ? contatos : []} />
-    <div class="top-fade" aria-hidden="true"></div>
     <Header />
     <slot />
     <Footer />
@@ -274,6 +270,7 @@ const dadosEstruturados = {
       import "../scripts/tema";
       import "../scripts/reveal";
       import "../scripts/nav";
+      import "../scripts/illustrations";
       import "../scripts/scroll-top";
       import "../scripts/magnetismo";
       import "../scripts/tec-tooltip";
@@ -285,7 +282,7 @@ const dadosEstruturados = {
 </html>
 
 <style is:global>
-  /* As variáveis de tema, fontes e medidas saem de src/data/identidade.ts */
+  /* Theme, font and size variables come from src/data/identidade.ts */
 
   * {
     box-sizing: border-box;
@@ -296,6 +293,7 @@ const dadosEstruturados = {
   html {
     background: var(--background);
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -304,12 +302,13 @@ const dadosEstruturados = {
     flex-direction: column;
     min-width: 320px;
     min-height: 100dvh;
-    overscroll-behavior: none;
+    overflow-x: clip;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--sans);
     font-size: 1rem;
-    line-height: 1.5;
+    font-feature-settings: "ss01", "cv11";
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -332,15 +331,15 @@ const dadosEstruturados = {
     cursor: pointer;
   }
 
+  /* The ring follows each element's own corner radius (pills stay pills) */
   a:focus-visible,
   button:focus-visible {
-    border-radius: 4px;
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--primary);
+    background: var(--accent);
     color: var(--background);
   }
 
@@ -353,124 +352,106 @@ const dadosEstruturados = {
     white-space: nowrap;
   }
 
-  /* Container central de 640px — igual ao view-container */
-  .container {
+  /* Text pages: one 40rem column. The home and the chrome use the wide one. */
+  .container,
+  .container-wide {
     width: 100%;
-    max-width: var(--container);
+    max-width: calc(var(--container) + 2 * var(--space-md));
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--space-md);
   }
 
-  /* Faixa no topo: em tela de toque, um degradê da cor de fundo. O blur com
-     máscara é recomposto a cada quadro de rolagem e travava celular simples. */
-  .top-fade {
-    position: fixed;
-    z-index: 50;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3rem;
-    pointer-events: none;
-    background: linear-gradient(to bottom, var(--background), transparent);
+  .container-wide {
+    max-width: calc(var(--container-wide) + 2 * var(--space-lg));
   }
 
-  /* Entrada das seções: sobe 5% e aparece */
+  @media (min-width: 40rem) {
+    .container-wide {
+      padding-inline: var(--space-lg);
+    }
+  }
+
+  main {
+    padding-block: var(--space-2xl);
+  }
+
   @keyframes enter {
     from {
       opacity: 0;
-      transform: translate3d(0, 5%, 0);
+      transform: translate3d(0, 12px, 0);
     }
   }
 
-  @keyframes enter-from-top {
-    from {
-      opacity: 0;
-      transform: translate3d(0, -10%, 0);
-    }
-  }
-
-  /* Com mouse, a GPU costuma dar conta: volta o blur da faixa e da entrada */
-  @media (hover: hover) and (pointer: fine) {
-    .top-fade {
-      background: none;
-      backdrop-filter: blur(24px);
-      -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
-      mask-image: linear-gradient(to bottom, #000, transparent);
-    }
-
-    @keyframes enter {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 5%, 0);
-        filter: blur(12px);
-      }
-    }
-
-    @keyframes enter-from-top {
-      from {
-        opacity: 0;
-        transform: translate3d(0, -10%, 0);
-        filter: blur(12px);
-      }
-    }
-  }
-
-  .reveal {
-    animation: enter 0.6s ease both;
-    animation-delay: var(--delay, 0s);
-  }
-
-  .reveal-top {
-    animation: enter-from-top 0.6s ease both;
-  }
-
-  /* Título de seção em serifa itálica */
+  /* Section title on the text pages: the same Geist, heavy and tight */
   .section-title {
     color: var(--primary);
-    font-family: var(--heading);
-    font-size: 1.25rem;
-    font-style: italic;
-    font-weight: 500;
-    line-height: 1.75rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 620;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    text-wrap: balance;
   }
 
-  /* Link com sublinhado que cresce e ícone que desliza.
-     O sublinhado é background-size (e não ::after) para funcionar
-     também quando o link está no meio de um parágrafo. */
+  /* Titles are stored in lower case; on screen they read as sentences */
+  .section-title::first-letter {
+    text-transform: uppercase;
+  }
+
+  h2.section-title {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    letter-spacing: -0.035em;
+  }
+
+  .dot {
+    color: var(--muted-foreground);
+  }
+
+  /* Underline that grows and an icon that slides. It is a background-size,
+     not ::after, so it also works inside running text. */
   .link {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
-    background-image: linear-gradient(var(--primary), var(--primary));
+    gap: var(--space-2xs);
+    background-image: linear-gradient(currentColor, currentColor);
     background-position: 0 100%;
     background-repeat: no-repeat;
-    background-size: 0% 1.5px;
+    background-size: 0% 1px;
     color: var(--muted-foreground);
-    transition: color 0.15s, gap 0.15s, background-size 0.3s;
+    transition: color 0.2s, background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .link:hover,
   .link:active {
-    gap: 0.25rem;
-    background-size: 100% 1.5px;
+    background-size: 100% 1px;
     color: var(--primary);
   }
 
-  /* Variante para uso dentro de texto corrido */
   .link-text {
     display: inline;
     padding-bottom: 1px;
+    background-size: 100% 1px;
+    background-image: linear-gradient(var(--border), var(--border));
+    color: var(--foreground);
+  }
+
+  .link-text:hover {
+    background-image: linear-gradient(currentColor, currentColor);
   }
 
   .link svg {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: 0.8125rem;
+    height: 0.8125rem;
     flex-shrink: 0;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .link:hover svg {
+    transform: translate(1px, -1px);
   }
 
   .link-text svg {
@@ -478,7 +459,15 @@ const dadosEstruturados = {
     vertical-align: -1px;
   }
 
-  /* Lista com divisores e escurecimento dos vizinhos no hover */
+  .link-xs {
+    font-size: 0.8125rem;
+  }
+
+  .link-sm {
+    font-size: 0.9375rem;
+  }
+
+  /* Lists on the inner pages (open source, uses, identity) */
   .rows {
     display: grid;
     grid-template-columns: 1fr;
@@ -490,58 +479,21 @@ const dadosEstruturados = {
 
   .row {
     width: 100%;
-    padding-block: 1rem;
-    transition: opacity 0.05s;
-  }
-
-  .rows:hover .row {
-    opacity: 0.3;
-  }
-
-  .rows .row:hover {
-    opacity: 1;
-  }
-
-  main {
-    padding-block: 3.5rem;
+    padding-block: var(--space-lg);
   }
 
   .section {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 1.5rem 0;
-    /* A faixa de blur do topo tem 3rem: a âncora para antes dela */
-    scroll-margin-top: 4rem;
+    gap: var(--space-md);
+    padding-block: var(--space-lg);
   }
 
   .section-head {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0.25rem;
-  }
-
-  .dot {
-    display: inline-block;
-    transition: color 0.3s ease, transform 0.3s ease;
-  }
-
-  .section[data-active="true"] .dot {
-    animation: dot-beat 2.4s ease-in-out infinite;
-    color: var(--foreground);
-  }
-
-  @keyframes dot-beat {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: translateY(0) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translateY(-1px) scale(1.15);
-    }
+    gap: var(--space-xs);
   }
 
   .anchor {
@@ -550,14 +502,15 @@ const dadosEstruturados = {
     height: 1.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     color: var(--muted-foreground);
     font-size: 0.875rem;
     opacity: 0;
     transition: background-color 0.15s, color 0.15s, opacity 0.15s;
   }
 
-  .section-head:hover .anchor {
+  .section-head:hover .anchor,
+  .anchor:focus-visible {
     opacity: 1;
   }
 
@@ -566,35 +519,38 @@ const dadosEstruturados = {
     color: var(--foreground);
   }
 
+  /* Buttons: pills. The primary one is the only solid shape on a screen. */
   .button {
     display: inline-flex;
-    height: 2rem;
+    min-height: 2.75rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    padding-inline: 0.75rem;
+    gap: var(--space-xs);
+    padding-inline: var(--space-lg);
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-pill);
     color: var(--foreground);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 500;
+    letter-spacing: -0.01em;
     white-space: nowrap;
-    transition: background-color 0.15s, border-color 0.15s, translate 0.1s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .button:hover {
+    border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
     background: var(--muted);
   }
 
   .button:active {
-    translate: 0 1px;
+    transform: scale(0.98);
   }
 
   .button svg {
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
     flex-shrink: 0;
-    margin-right: 0.375rem;
   }
 
   .button .icon-fill {
@@ -606,7 +562,7 @@ const dadosEstruturados = {
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 1.8;
+    stroke-width: 1.7;
   }
 
   .button-primary {
@@ -616,85 +572,92 @@ const dadosEstruturados = {
   }
 
   .button-primary:hover {
-    background: var(--foreground);
+    border-color: transparent;
+    background: color-mix(in oklab, var(--primary) 86%, var(--accent));
   }
 
-  /* Reveal por scroll: sobe 10px, com stagger por item. O desfoque de 6px
-     fica só com mouse: vários blocos animando filter juntos travavam a rolagem
-     no celular. */
+  .button-lg {
+    min-height: 3.25rem;
+    padding-inline: var(--space-xl);
+    font-size: 1.0625rem;
+  }
+
+  /* Frosted glass: blur only with a mouse. On touch screens the blur was
+     recomposed on every scroll frame and stalled cheap phones, so there the
+     surface is simply more opaque. */
+  .glass {
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 60px -32px var(--shadow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      backdrop-filter: blur(20px) saturate(1.6);
+    }
+  }
+
+  /* Scroll reveal: a short rise, once, when the block really arrives */
   [data-js] [data-anim] {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
 
   [data-js] [data-anim][data-in="true"] {
     opacity: 1;
     transform: none;
     transition:
-      opacity 0.5s ease var(--stagger, 0s),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    [data-js] [data-anim] {
-      filter: blur(6px);
-    }
-
-    [data-js] [data-anim][data-in="true"] {
-      filter: none;
-      transition:
-        opacity 0.5s ease var(--stagger, 0s),
-        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s),
-        filter 0.5s ease var(--stagger, 0s);
-    }
+      opacity 0.7s ease var(--stagger, 0s),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
   }
 
   .row-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--space-md);
   }
 
-  /* Tipo e ano do projeto, acima do nome */
   .row-meta {
-    margin-bottom: 0.125rem;
+    margin-bottom: var(--space-2xs);
     color: var(--muted-foreground);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
-  /* Substitui o link quando não há código público */
   .row-nota {
     color: var(--muted-foreground);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     white-space: nowrap;
   }
 
   .row h3 {
     color: var(--primary);
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .row-links {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--space-sm);
   }
 
   .row-text {
-    margin-top: 0.25rem;
+    margin-top: var(--space-2xs);
     color: var(--muted-foreground);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
 
   .tec-row {
     display: flex;
-    margin-top: 0.5rem;
+    margin-top: var(--space-sm);
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem 0.875rem;
+    gap: var(--space-xs) var(--space-md);
   }
 
   .tec-row-end {
@@ -702,94 +665,26 @@ const dadosEstruturados = {
     justify-content: flex-end;
   }
 
-  .row-at {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-  }
-
-  .row-date {
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
   .row-inline {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .row-inline .row-text {
-    margin: 0;
-    max-width: 70%;
-    text-align: right;
-  }
-
-  .link-xs {
-    font-size: 0.75rem;
-  }
-
-  .link-sm {
-    font-size: 0.875rem;
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 0.5rem;
-  }
-
-  .contato-plain {
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-  }
-
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    animation: enter 0.6s ease both;
-    animation-delay: 0.5s;
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.625rem;
-  }
-
-  .prose strong {
-    color: var(--primary);
-    font-weight: 500;
-  }
-
-  @media (min-width: 40rem) {
-    .contact-grid {
-      grid-template-columns: 1fr 1fr;
-    }
+    gap: var(--space-md);
   }
 
   @media (max-width: 30rem) {
     .row-inline {
       flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .row-inline .row-text {
-      max-width: 100%;
-      text-align: left;
+      gap: var(--space-2xs);
     }
 
     .tec-row-end {
-      margin-top: 0.25rem;
+      margin-top: var(--space-2xs);
       justify-content: flex-start;
     }
   }
 
-  /* Tooltip das tecnologias */
+  /* Technology tooltip */
   .tec-tip {
     position: fixed;
     z-index: 60;
@@ -797,10 +692,11 @@ const dadosEstruturados = {
     max-width: min(18rem, calc(100vw - 2rem));
     flex-direction: column;
     gap: 0.125rem;
-    padding: 0.5rem 0.625rem;
+    padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius);
     background: var(--card);
+    box-shadow: 0 18px 40px -24px var(--shadow);
     opacity: 0;
     pointer-events: none;
     translate: 0 -100%;
@@ -813,12 +709,11 @@ const dadosEstruturados = {
 
   .tec-tip[data-visible="true"] {
     opacity: 1;
-    /* alcançável com o ponteiro: o "abrir site" é um link de verdade */
     pointer-events: auto;
   }
 
-  /* Estende a área sensível sobre o vão até o ícone, senão o hover se
-     perde no caminho e o tooltip fecha antes de ser alcançado */
+  /* Extends the hover area over the gap to the icon, or the tooltip closes
+     before the pointer reaches it */
   .tec-tip::after {
     position: absolute;
     right: 0;
@@ -844,13 +739,13 @@ const dadosEstruturados = {
   .tec-tip strong {
     color: var(--primary);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .tec-tip [data-texto] {
     color: var(--muted-foreground);
     font-size: 0.75rem;
-    line-height: 1.35;
+    line-height: 1.4;
     text-wrap: pretty;
   }
 
@@ -859,30 +754,185 @@ const dadosEstruturados = {
     margin-top: 0.125rem;
     color: var(--muted-foreground);
     font-size: 0.6875rem;
-    opacity: 0.7;
-    transition: color 0.15s, opacity 0.15s;
+    transition: color 0.15s;
   }
 
   .tec-tip-acao:hover {
     color: var(--primary);
-    opacity: 1;
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  /* Navegação entre páginas: o título e os repositórios da seção open source
-     viram o título e os cards de /open-source; o resto só cruza rápido. */
+  /* Hand-drawn illustrations: an ink outline a little off register from a
+     flat pastel print. Lines draw themselves once, when the picture first
+     enters the screen; ambient motion only runs while it is visible. */
+  .illo {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .illo .ink {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.4;
+  }
+
+  .illo .ink-thin {
+    stroke-width: 1.6;
+  }
+
+  .illo .ink-dashed {
+    stroke-dasharray: 2 7;
+  }
+
+  .illo .fill-peach {
+    fill: var(--peach);
+  }
+
+  .illo .fill-lilac {
+    fill: var(--lilac);
+  }
+
+  .illo .fill-mint {
+    fill: var(--mint);
+  }
+
+  .illo .fill-sky {
+    fill: var(--sky);
+  }
+
+  .illo .fill-butter {
+    fill: var(--butter);
+  }
+
+  .illo .fill-card {
+    fill: var(--card);
+  }
+
+  .illo .fill-ink {
+    fill: var(--foreground);
+  }
+
+  .illo .fill-accent {
+    fill: var(--accent);
+  }
+
+  /* In the dark theme the background shapes recede further */
+  :root[data-theme="dark"] .illo .orb {
+    opacity: 0.4;
+  }
+
+  [data-js] .illo .draw {
+    opacity: 0;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-js] .illo .print {
+    opacity: 0;
+  }
+
+  [data-js] .illo[data-drawn="true"] .draw {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transition:
+      stroke-dashoffset 1.5s cubic-bezier(0.6, 0, 0.3, 1) var(--d, 0s),
+      opacity 0.15s linear var(--d, 0s);
+  }
+
+  [data-js] .illo[data-drawn="true"] .print {
+    opacity: 1;
+    transition: opacity 0.9s ease calc(var(--d, 0s) + 0.6s);
+  }
+
+  .illo:not([data-visible="true"]),
+  .illo:not([data-visible="true"]) * {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes orb-drift {
+    from {
+      transform: translate(-10px, 6px) scale(0.97);
+    }
+    to {
+      transform: translate(12px, -8px) scale(1.04);
+    }
+  }
+
+  @keyframes slow-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    50% {
+      transform: rotate(2.5deg);
+    }
+  }
+
+  @keyframes bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes leg-swing {
+    from {
+      transform: rotate(-14deg);
+    }
+    to {
+      transform: rotate(14deg);
+    }
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -90;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* Page navigation: the open source title and repositories morph into
+     /open-source; everything else crosses quickly. */
   @view-transition {
     navigation: auto;
   }
 
-  .topbar {
-    view-transition-name: topo;
-  }
-
-  /* na troca de tema a página inteira entra no círculo: nenhum elemento com
-     nome próprio pode ficar de fora trocando de cor sozinho (o !important
-     vence os nomes que estão no style dos elementos) */
+  /* During the theme swap the whole page is inside the circle: no element with
+     its own name may stay out changing colour by itself */
   :root[data-trocando] * {
     view-transition-name: none !important;
   }
@@ -897,8 +947,6 @@ const dadosEstruturados = {
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Troca de tema: o círculo cresce a partir do clique. Só vale durante a
-     troca, para não pegar a navegação entre páginas. */
   :root[data-trocando]::view-transition-old(root),
   :root[data-trocando]::view-transition-new(root) {
     animation: none;
@@ -911,8 +959,6 @@ const dadosEstruturados = {
 
   :root[data-trocando]::view-transition-new(root) {
     z-index: 2;
-    /* o raio vem medido do ponto do clique até o canto mais distante:
-       150% recortava muito além da tela em cada quadro */
     animation: theme-reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     will-change: clip-path;
   }
@@ -926,8 +972,10 @@ const dadosEstruturados = {
     }
   }
 
-  /* Recompor o blur a cada quadro é o que travava a troca de tema */
-  :root[data-trocando] .top-fade {
+  /* Recomposing blur on every frame is what stalled the theme swap */
+  :root[data-trocando] .glass,
+  :root[data-trocando] .nav-shell {
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
@@ -940,11 +988,17 @@ const dadosEstruturados = {
       scroll-behavior: auto;
     }
 
+    [data-js] [data-anim] {
+      transform: none;
+    }
+
     *,
     *::before,
     *::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      transition-delay: 0s !important;
       transition-duration: 0.01ms !important;
     }
   }
