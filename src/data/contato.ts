@@ -31,8 +31,8 @@ export const contatos = [
   {
     id: "whatsapp",
     rotulo: "WhatsApp",
-    valor: "(19) 99903-1230",
-    url: `https://api.whatsapp.com/send?phone=5519999031230&text=${mensagemWhatsapp}`,
+    valor: "(19) 99439-9477",
+    url: `https://api.whatsapp.com/send?phone=5519994399477&text=${mensagemWhatsapp}`,
     hex: "#25D366",
     corpo:
       '<path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/> <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/>',

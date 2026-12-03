@@ -12,10 +12,10 @@ export const site = {
   resumoCurto:
     "Lucas Cavalheri, freelancer de IA aplicada: agentes, automações e a infraestrutura para a IA funcionar no seu produto e na sua rotina.",
   email: "lucas.dev.carvalho@gmail.com",
-  telefone: "+5519999031230",
-  telefoneLegivel: "+55 (19) 99903-1230",
+  telefone: "+5519994399477",
+  telefoneLegivel: "+55 (19) 99439-9477",
   whatsapp:
-    "https://api.whatsapp.com/send?phone=5519999031230&text=Ol%C3%A1%20Lucas!%20Vi%20seu%20portf%C3%B3lio%20e%20queria%20trocar%20uma%20ideia.",
+    "https://api.whatsapp.com/send?phone=5519994399477&text=Ol%C3%A1%20Lucas!%20Vi%20seu%20portf%C3%B3lio%20e%20queria%20trocar%20uma%20ideia.",
   cidade: "Mogi Mirim",
   estado: "SP",
   estadoNome: "São Paulo",
