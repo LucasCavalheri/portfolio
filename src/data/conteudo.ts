@@ -125,11 +125,24 @@ export const stack = [
 // th-kit: the open source project featured on the home
 const npmPackage = (name: string) => ({ name, url: `https://www.npmjs.com/package/@tropicalhub/${name}` });
 
+const packageGroups = [
+  { name: "IA e agentes", packages: ["kit-ai", "kit-tools", "kit-mcp", "kit-workflow", "kit-eval"].map(npmPackage) },
+  { name: "Fila e tempo real", packages: ["kit-queue", "kit-realtime", "kit-realtime-client", "kit-react"].map(npmPackage) },
+  { name: "Acesso", packages: ["kit-auth", "kit-access"].map(npmPackage) },
+  { name: "E-mail e arquivos", packages: ["kit-mail", "kit-upload", "kit-drafts"].map(npmPackage) },
+  { name: "HubSpot e auditoria", packages: ["kit-hubspot", "kit-audit"].map(npmPackage) },
+  { name: "Skills para agentes", packages: [npmPackage("skills")] },
+];
+
 export const kit = {
   name: "th-kit",
   url: "https://github.com/TropicalHubTech/th-kit",
-  packageCount: 17,
+  tagline: "Declare a funcionalidade. O kit entrega o resto.",
+  summary:
+    "Bases em Bun puro para o que todo projeto repete, com núcleos sem dependência de terceiros, clientes prontos e suítes de conformidade. Cada base nasce em produção e só entra no kit quando aparece pela segunda vez.",
+  packageCount: packageGroups.reduce((sum, group) => sum + group.packages.length, 0),
   license: "MIT",
   tec: tec.bun,
   highlights: [npmPackage("kit-ai"), npmPackage("kit-workflow"), npmPackage("kit-mcp"), npmPackage("kit-realtime")],
+  packageGroups,
 } as const;

@@ -2,7 +2,7 @@
 // Servem a negociação por Accept: text/markdown e os endereços com sufixo .md.
 import { paginas, site } from "./site";
 import { positioning, services, process, principles } from "./offer";
-import { contribuicoes, experiencias, stack } from "./conteudo";
+import { contribuicoes, experiencias, kit, stack } from "./conteudo";
 import { contatos } from "./contato";
 import { cores, escala, fontes, medidas, principios, tipos, variaveis, type Cor } from "./identidade";
 
@@ -138,7 +138,9 @@ Uso TypeScript, React, Next.js e Bun puro no dia a dia, com PostgreSQL, HubSpot 
 
 ## Open source
 
-Tenho ${contribuicoes.reduce((n, c) => n + c.prs.length, 0)} pull requests mergeados em repositórios de terceiros, como ${contribuicoes
+O projeto principal é o [${kit.name}](${kit.url}): ${kit.tagline} ${kit.summary}
+
+Também tenho ${contribuicoes.reduce((n, c) => n + c.prs.length, 0)} pull requests mergeados em repositórios de terceiros, como ${contribuicoes
   .slice(0, 3)
   .map((c) => c.repo)
   .join(", ")}. A lista completa está em ${site.url}/open-source.
@@ -183,7 +185,15 @@ ${rodape()}`;
 
 export const markdownOpenSource = () => `# Open source
 
-Pull requests de ${site.nome} mergeados em repositórios de terceiros.
+O ${kit.name} e os pull requests de ${site.nome} mergeados em repositórios de terceiros.
+
+## ${kit.name}
+
+${kit.tagline} ${kit.summary}
+
+${kit.packageCount} pacotes no npm, licença ${kit.license}: ${kit.url}
+
+${kit.packageGroups.map((g) => `- **${g.name}:** ${g.packages.map((p) => `[@tropicalhub/${p.name}](${p.url})`).join(", ")}`).join("\n")}
 
 ## Contribuições
 
