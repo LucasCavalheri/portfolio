@@ -5,8 +5,8 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://lucascavalheri.com.br',
-  // CSS no próprio HTML: o arquivo externo bloqueava a primeira pintura
-  build: { inlineStylesheets: 'always' },
+  // One shared stylesheet, cached across pages: inlining it made the HTML mostly CSS
+  build: { inlineStylesheets: 'never' },
   compressHTML: true,
   integrations: [
     sitemap({

@@ -114,7 +114,7 @@ export const experiencias = [
 
 // Home fica com o essencial; /usos tem a lista completa.
 export const stack = [
-  { nome: "IA", itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex] },
+  { nome: "IA", itens: [tec.claude] },
   { nome: "Linguagem", itens: [tec.typescript] },
   { nome: "Front-end", itens: [tec.react, tec.next] },
   { nome: "Back-end", itens: [tec.bun] },
