@@ -121,3 +121,15 @@ export const stack = [
   { nome: "Dados", itens: [tec.postgres] },
   { nome: "Integrações", itens: [tec.hubspot, tec.sap] },
   ];
+
+// th-kit: the open source project featured on the home
+const npmPackage = (name: string) => ({ name, url: `https://www.npmjs.com/package/@tropicalhub/${name}` });
+
+export const kit = {
+  name: "th-kit",
+  url: "https://github.com/TropicalHubTech/th-kit",
+  packageCount: 17,
+  license: "MIT",
+  tec: tec.bun,
+  highlights: [npmPackage("kit-ai"), npmPackage("kit-workflow"), npmPackage("kit-mcp"), npmPackage("kit-realtime")],
+} as const;

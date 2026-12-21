@@ -8,15 +8,12 @@ import ClosingArt from "../components/illustrations/ClosingArt.astro";
 import { contatos } from "../data/contato";
 import { site } from "../data/site";
 import { closing, positioning, principles, process, proof, services } from "../data/offer";
-import { contribuicoes, experiencias, stack } from "../data/conteudo";
-import { nomeTransicao } from "../data/transicao";
+import { experiencias, kit, stack } from "../data/conteudo";
 
 const contactEmail = site.email;
 
-// Credibility strip: the current job and the merged contributions
+// Credibility strip: the current job and th-kit
 const currentRole = experiencias[0];
-const homeContributions = contribuicoes.slice(0, 4);
-const totalPullRequests = contribuicoes.reduce((sum, group) => sum + group.prs.length, 0);
 // The proof copy lives in offer.ts in this order: integrations, then open source
 const [integrationProof, openSourceProof] = proof;
 
@@ -26,7 +23,7 @@ const location = contatos.find((contact) => contact.id === "local");
 
 // Feeds the icon sprite: every technology this page shows
 // (the stack list is text only: the brand icons weighed more than the whole copy)
-const technologiesShown = homeContributions.map((group) => group.tec);
+const technologiesShown = [kit.tec];
 ---
 
 <Layout
@@ -201,34 +198,27 @@ const technologiesShown = homeContributions.map((group) => group.tec);
           <article class="evidence-card glass" id="open-source" data-anim style="--stagger: 0.08s">
             {openSourceProof && <p class="evidence-label">{openSourceProof.label}</p>}
             <div class="evidence-head">
-              <span class="evidence-count" aria-hidden="true">{totalPullRequests}</span>
+              <span class="evidence-count" aria-hidden="true">{kit.packageCount}</span>
               <div>
-                <h3 class="evidence-title" style="view-transition-name: titulo-open-source">Open source</h3>
-                <p class="evidence-meta">{totalPullRequests} pull requests mergeados em {contribuicoes.length} repositórios de terceiros</p>
+                <h3 class="evidence-title">{kit.name}</h3>
+                <p class="evidence-meta">{kit.packageCount} pacotes no npm, licença {kit.license}</p>
               </div>
             </div>
             {openSourceProof && <p class="evidence-text">{openSourceProof.text}</p>}
-            <ul class="repo-chips" aria-label="Alguns repositórios com contribuição">
+            <ul class="repo-chips" aria-label="Alguns pacotes do th-kit">
               {
-                homeContributions.map((group) => (
+                kit.highlights.map((item) => (
                   <li>
-                    <a
-                      class="repo-chip"
-                      href={`https://github.com/${group.repo}/pulls?q=is%3Apr+is%3Amerged+author%3ALucasCavalheri`}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={`${group.repo}: ${group.prs.length} ${group.prs.length === 1 ? "PR mergeado" : "PRs mergeados"}`}
-                    >
-                      <svg class="tec-icon" aria-hidden="true"><use href={`#i-${group.tec.id}`} /></svg>
-                      <span class="repo-name" style={`view-transition-name: ${nomeTransicao(group.repo)}`}>{group.repo}</span>
-                      <span class="repo-count" aria-hidden="true">{group.prs.length}</span>
+                    <a class="repo-chip" href={item.url} target="_blank" rel="noopener">
+                      <svg class="tec-icon" aria-hidden="true"><use href={`#i-${kit.tec.id}`} /></svg>
+                      <span class="repo-name">{item.name}</span>
                     </a>
                   </li>
                 ))
               }
             </ul>
-            <a class="link link-sm evidence-link" href="/open-source">
-              <span>Todas as contribuições</span>
+            <a class="link link-sm evidence-link" href={kit.url} target="_blank" rel="noopener">
+              <span>Ver o th-kit no GitHub</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8"></path></svg>
             </a>
           </article>

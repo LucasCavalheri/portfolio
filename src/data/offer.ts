@@ -92,7 +92,7 @@ export const principles: readonly Principle[] = [
 
 export const proof = [
   { label: "Integrações em produção", text: "Conecto HubSpot, ERP e APIs no dia a dia na Tropical Hub." },
-  { label: "Código aberto", text: "PRs mergeados no Laravel e em outros projetos." },
+  { label: "Código aberto", text: "Declare a funcionalidade. O kit entrega o resto: bases em Bun puro para IA com ferramentas, workflows com aprovação humana, MCP, fila, e-mail, login e tempo real." },
 ] as const;
 
 export const closing = {
