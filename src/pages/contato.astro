@@ -1,62 +1,107 @@
 ---
 import PaginaTexto from "../components/PaginaTexto.astro";
+import DocSection from "../components/DocSection.astro";
 import { site } from "../data/site";
 import { contatos } from "../data/contato";
 
-const canais = contatos.filter((c) => c.url);
+const channels = contatos.filter((contact) => contact.url);
 ---
 
 <PaginaTexto
-  titulo="contato"
-  tituloPagina="Contato — Lucas Cavalheri"
-  descricao={`Como falar com ${site.nome}: e-mail, WhatsApp, telefone, LinkedIn e GitHub. Atendimento remoto a partir de ${site.cidade}, ${site.estado}.`}
-  resumo="Todos os canais, o que esperar de cada um e em quanto tempo eu respondo."
+  pageTitle="Contato — Lucas Cavalheri"
+  description={`Como falar com ${site.nome}: e-mail, WhatsApp, telefone, LinkedIn e GitHub. Atendimento remoto a partir de ${site.cidade}, ${site.estado}.`}
+  title="Contato."
+  quiet="Respondo em até um dia útil."
+  withContacts
 >
-  <h2>canais diretos</h2>
-  <p>
-    Para proposta de trabalho, orçamento ou dúvida técnica, escreva para
-    <a class="link link-text" href={`mailto:${site.email}`}>{site.email}</a>. Respondo em até um dia
-    útil. Se for algo rápido, o
-    <a class="link link-text" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
-    ({site.telefoneLegivel}) costuma ser mais ágil, e já abre a conversa com uma mensagem pronta.
-  </p>
+  <Fragment slot="lead">Todos os canais, o que esperar de cada um e em quanto tempo eu respondo.</Fragment>
+  <Fragment slot="actions">
+    <a class="button button-primary button-lg" href={`mailto:${site.email}`}>
+      <svg class="icon-stroke" aria-hidden="true"><use href="#c-email"></use></svg>
+      Escrever um e-mail
+    </a>
+    <a class="button button-lg" href={site.whatsapp} target="_blank" rel="noopener">
+      <svg class="icon-stroke" aria-hidden="true"><use href="#c-whatsapp"></use></svg>
+      Chamar no WhatsApp
+    </a>
+  </Fragment>
 
-  <h2>onde mais me encontrar</h2>
-  <dl>
-    {
-      canais.map((canal) => (
-        <>
-          <dt>{canal.rotulo}</dt>
-          <dd>
-            <a
-              class="link link-text"
-              href={canal.url}
-              target={canal.url?.startsWith("http") ? "_blank" : undefined}
-              rel="noopener"
-            >
-              {canal.valor}
-            </a>
-          </dd>
-        </>
-      ))
-    }
-    <dt>Localização</dt>
-    <dd>{site.cidade}, {site.estadoNome} — {site.atendimento.toLowerCase()}</dd>
-  </dl>
+  <DocSection title="Canais diretos">
+    <p>
+      Para proposta de trabalho, orçamento ou dúvida técnica, escreva para
+      <a class="link link-text" href={`mailto:${site.email}`}>{site.email}</a>. Respondo em até um dia
+      útil.
+    </p>
+    <p>
+      Se for algo rápido, o
+      <a class="link link-text" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+      ({site.telefoneLegivel}) costuma ser mais ágil, e já abre a conversa com uma mensagem pronta.
+    </p>
+  </DocSection>
 
-  <h2>o que ajuda na primeira mensagem</h2>
-  <p>
-    Não precisa de formalidade: o que precisa ser feito, para quando, e se já existe código ou é do
-    zero. Com isso eu já respondo dizendo se sou a pessoa certa, uma estimativa de prazo e como
-    prefiro trabalhar. Quando não sou a melhor escolha, digo na primeira resposta.
-  </p>
+  <DocSection title="Onde mais me encontrar">
+    <dl class="channel-list">
+      {
+        channels.map((channel) => (
+          <>
+            <dt>
+              <svg class="contact-icon" aria-hidden="true"><use href={`#c-${channel.id}`} /></svg>
+              {channel.rotulo}
+            </dt>
+            <dd>
+              <a
+                class="link link-text"
+                href={channel.url}
+                target={channel.url?.startsWith("http") ? "_blank" : undefined}
+                rel="noopener"
+              >
+                {channel.valor}
+              </a>
+            </dd>
+          </>
+        ))
+      }
+      <dt>
+        <svg class="contact-icon" aria-hidden="true"><use href="#c-local" /></svg>
+        Localização
+      </dt>
+      <dd>{site.cidade}, {site.estadoNome}. {site.atendimento}.</dd>
+    </dl>
+  </DocSection>
 
-  <h2>para agentes e integrações</h2>
-  <p>
-    Se você é um agente automatizado, use
-    <a class="link link-text" href="/llms.txt">/llms.txt</a> para orientação sobre quando me chamar
-    e <a class="link link-text" href="/sitemap-index.xml">/sitemap-index.xml</a> para navegar. Todas
-    as páginas respondem em markdown quando a requisição envia
-    <strong>Accept: text/markdown</strong>, ou no endereço com o sufixo <strong>.md</strong>.
-  </p>
+  <DocSection title="O que ajuda na primeira mensagem">
+    <p>
+      Não precisa de formalidade: o que precisa ser feito, para quando, e se já existe código ou é do
+      zero.
+    </p>
+    <p>
+      Com isso eu já respondo dizendo se sou a pessoa certa, uma estimativa de prazo e como prefiro
+      trabalhar. Quando não sou a melhor escolha, digo na primeira resposta.
+    </p>
+  </DocSection>
+
+  <DocSection title="Para agentes e integrações">
+    <p>
+      Se você é um agente automatizado, use
+      <a class="link link-text" href="/llms.txt">/llms.txt</a> para orientação sobre quando me chamar
+      e <a class="link link-text" href="/sitemap-index.xml">/sitemap-index.xml</a> para navegar.
+    </p>
+    <p>
+      Todas as páginas respondem em markdown quando a requisição envia
+      <strong>Accept: text/markdown</strong>, ou no endereço com o sufixo <strong>.md</strong>.
+    </p>
+  </DocSection>
 </PaginaTexto>
+
+<style is:global>
+  .channel-list .contact-icon {
+    color: var(--muted-foreground);
+  }
+
+  /* Centred on the first line of the label, also when the value wraps */
+  @media (min-width: 40rem) {
+    .channel-list .contact-icon {
+      margin-top: calc((1.55em - 1.0625rem) / 2);
+    }
+  }
+</style>

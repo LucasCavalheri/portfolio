@@ -1,51 +1,65 @@
 ---
 import PaginaTexto from "../components/PaginaTexto.astro";
+import DocSection from "../components/DocSection.astro";
 import { paginas } from "../data/site";
+
+const machineFiles = [
+  { href: "/llms.txt", text: "O que este site é e quando me chamar" },
+  { href: "/sitemap-index.xml", text: "Todas as URLs" },
+  { href: "/robots.txt", text: "Regras de rastreamento" },
+  { href: "/.well-known/api-catalog", text: "Catálogo RFC 9727" },
+  { href: "/.well-known/mcp/server-card.json", text: "Cartão do servidor MCP" },
+  { href: "/auth.md", text: "Autenticação (a API é pública)" },
+];
 ---
 
 <PaginaTexto
-  titulo="404"
-  tituloPagina="Página não encontrada — Lucas Cavalheri"
-  descricao="Este endereço não existe neste site. Veja a lista de páginas disponíveis."
-  resumo="Este endereço não existe. Abaixo está tudo o que existe."
+  pageTitle="Página não encontrada — Lucas Cavalheri"
+  description="Este endereço não existe neste site. Veja a lista de páginas disponíveis."
+  title="404."
+  quiet="Este endereço não existe."
+  withPageEnd={false}
 >
-  <h2>páginas do site</h2>
-  <ul>
-    {
-      paginas.map((pagina) => (
-        <li>
-          <a class="link link-text" href={pagina.rota}>
-            {pagina.rota}
-          </a>{" "}
-          — {pagina.resumo}
-        </li>
-      ))
-    }
-  </ul>
+  <Fragment slot="lead">Abaixo está tudo o que existe, para você seguir de onde quiser.</Fragment>
+  <Fragment slot="actions">
+    <a class="button button-primary button-lg" href="/">Voltar para a home</a>
+  </Fragment>
 
-  <h2>arquivos para agentes</h2>
-  <ul>
-    <li>
-      <a class="link link-text" href="/llms.txt">/llms.txt</a> — o que este site é e quando me chamar
-    </li>
-    <li>
-      <a class="link link-text" href="/sitemap-index.xml">/sitemap-index.xml</a> — todas as URLs
-    </li>
-    <li>
-      <a class="link link-text" href="/robots.txt">/robots.txt</a> — regras de rastreamento
-    </li>
-    <li>
-      <a class="link link-text" href="/.well-known/api-catalog">/.well-known/api-catalog</a> — catálogo RFC 9727
-    </li>
-    <li>
-      <a class="link link-text" href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a> — MCP
-    </li>
-    <li>
-      <a class="link link-text" href="/auth.md">/auth.md</a> — autenticação (a API é pública)
-    </li>
-  </ul>
-  <p>
-    Qualquer página responde em markdown com <strong>Accept: text/markdown</strong> ou pelo sufixo
-    <strong>.md</strong>.
-  </p>
+  <DocSection title="Páginas do site">
+    <dl>
+      {
+        paginas.map((pagina) => (
+          <>
+            <dt>
+              <a class="link link-text" href={pagina.rota}>
+                {pagina.titulo}
+              </a>
+            </dt>
+            <dd>{pagina.resumo}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </DocSection>
+
+  <DocSection title="Arquivos para agentes">
+    <dl>
+      {
+        machineFiles.map((file) => (
+          <>
+            <dt>
+              <a class="link link-text" href={file.href}>
+                {file.href}
+              </a>
+            </dt>
+            <dd>{file.text}</dd>
+          </>
+        ))
+      }
+    </dl>
+    <p>
+      Qualquer página responde em markdown com <strong>Accept: text/markdown</strong> ou pelo sufixo
+      <strong>.md</strong>.
+    </p>
+  </DocSection>
 </PaginaTexto>

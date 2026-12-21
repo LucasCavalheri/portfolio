@@ -22,6 +22,7 @@ import { paginas } from "../data/site";
 // publica um CSS só de latin, então a declaração dela fica no <style> abaixo.
 import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import "@fontsource/geist-mono/latin-400.css";
+import "../styles/shared.css";
 
 const { title, description, tecnologias = [], comContatos = false } = Astro.props;
 
@@ -382,30 +383,6 @@ const dadosEstruturados = {
     }
   }
 
-  /* Section title on the text pages: the same Geist, heavy and tight */
-  .section-title {
-    color: var(--primary);
-    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-    font-weight: 620;
-    letter-spacing: -0.045em;
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-
-  /* Titles are stored in lower case; on screen they read as sentences */
-  .section-title::first-letter {
-    text-transform: uppercase;
-  }
-
-  h2.section-title {
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-    letter-spacing: -0.035em;
-  }
-
-  .dot {
-    color: var(--muted-foreground);
-  }
-
   /* Underline that grows and an icon that slides. It is a background-size,
      not ::after, so it also works inside running text. */
   .link {
@@ -459,64 +436,8 @@ const dadosEstruturados = {
     vertical-align: -1px;
   }
 
-  .link-xs {
-    font-size: 0.8125rem;
-  }
-
   .link-sm {
     font-size: 0.9375rem;
-  }
-
-  /* Lists on the inner pages (open source, uses, identity) */
-  .rows {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .rows > * + * {
-    border-top: 1px solid var(--border);
-  }
-
-  .row {
-    width: 100%;
-    padding-block: var(--space-lg);
-  }
-
-  .section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding-block: var(--space-lg);
-  }
-
-  .section-head {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .anchor {
-    display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius);
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    opacity: 0;
-    transition: background-color 0.15s, color 0.15s, opacity 0.15s;
-  }
-
-  .section-head:hover .anchor,
-  .anchor:focus-visible {
-    opacity: 1;
-  }
-
-  .anchor:hover {
-    background: var(--muted);
-    color: var(--foreground);
   }
 
   /* Buttons: pills. The primary one is the only solid shape on a screen. */
@@ -613,75 +534,12 @@ const dadosEstruturados = {
       transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
   }
 
-  .row-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-md);
-  }
-
-  .row-meta {
-    margin-bottom: var(--space-2xs);
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-  }
-
-  .row-nota {
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
-
-  .row h3 {
-    color: var(--primary);
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .row-links {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--space-sm);
-  }
-
-  .row-text {
-    margin-top: var(--space-2xs);
-    color: var(--muted-foreground);
-    font-size: 0.9375rem;
-  }
-
   .tec-row {
     display: flex;
     margin-top: var(--space-sm);
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs) var(--space-md);
-  }
-
-  .tec-row-end {
-    margin-top: 0;
-    justify-content: flex-end;
-  }
-
-  .row-inline {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-md);
-  }
-
-  @media (max-width: 30rem) {
-    .row-inline {
-      flex-direction: column;
-      gap: var(--space-2xs);
-    }
-
-    .tec-row-end {
-      margin-top: var(--space-2xs);
-      justify-content: flex-start;
-    }
   }
 
   /* Technology tooltip */

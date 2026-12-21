@@ -1,9 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import PageEnd from "../components/PageEnd.astro";
 import RepoOpenSource from "../components/RepoOpenSource.astro";
 import { contribuicoes } from "../data/conteudo";
+import { site } from "../data/site";
 
-const totalPrs = contribuicoes.reduce((soma, c) => soma + c.prs.length, 0);
+const totalPullRequests = contribuicoes.reduce((sum, group) => sum + group.prs.length, 0);
 ---
 
 <Layout
@@ -11,47 +14,32 @@ const totalPrs = contribuicoes.reduce((soma, c) => soma + c.prs.length, 0);
   description="Pull requests de Lucas Cavalheri mergeados em repositórios como Laravel, nojs e chakra-ui."
   tecnologias={contribuicoes.map((c) => c.tec)}
 >
-  <main class="container pagina-open-source">
-    <section class="section">
-      <div class="section-head" data-anim>
-        <h1 class="section-title" style="view-transition-name: titulo-open-source">open source<span class="dot">.</span></h1>
-      </div>
-      <p class="pagina-resumo" data-anim>
-        Pull requests meus mergeados em repositórios de terceiros.
-      </p>
-    </section>
+  <main class="inner-page open-source-page">
+    <PageHero title="Open source." quiet="Código meu, mergeado no projeto dos outros." transitionName="titulo-open-source">
+      <Fragment slot="lead">
+        {totalPullRequests} pull requests mergeados em {contribuicoes.length} repositórios de terceiros. Cada um leva
+        direto ao código no GitHub.
+      </Fragment>
+      <Fragment slot="actions">
+        <a class="button button-lg" href={site.redes.github} target="_blank" rel="noopener">Ver perfil no GitHub</a>
+      </Fragment>
+    </PageHero>
 
-    <section class="section" id="contribuicoes">
-      <div class="section-head" data-anim>
-        <h2 class="section-title">contribuições<span class="dot">.</span></h2>
-        <a class="anchor" href="#contribuicoes" aria-label="Link para contribuições">#</a>
-      </div>
-      <p class="pagina-resumo" data-anim>
-        {totalPrs} pull requests mergeados em {contribuicoes.length} repositórios.
-      </p>
-      <div class="rows">
-        {
-          contribuicoes.map((grupo, i) => (
-            <RepoOpenSource grupo={grupo} data-anim style={`--stagger: ${i * 0.05}s`} />
-          ))
-        }
-      </div>
-      <a class="link link-sm" href="/#open-source" data-anim>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 17h8M7 17V9" /></svg>
-        <span>voltar para a home</span>
-      </a>
-    </section>
+    <div class="container-wide doc">
+      <section class="doc-band" id="contribuicoes" aria-labelledby="contributions-title">
+        <h2 class="heading heading-sm" id="contributions-title" data-anim>
+          Contribuições.
+          <span class="heading-quiet">Por repositório, com cada pull request.</span>
+        </h2>
+        <div class="repo-list">
+          {
+            contribuicoes.map((group, index) => (
+              <RepoOpenSource grupo={group} data-anim style={`--stagger: ${index * 0.05}s`} />
+            ))
+          }
+        </div>
+      </section>
+      <PageEnd href="/#open-source" />
+    </div>
   </main>
 </Layout>
-
-<style is:global>
-  .pagina-open-source {
-    padding-block: 3.5rem;
-  }
-
-  .pagina-open-source .pagina-resumo {
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.625rem;
-  }
-</style>

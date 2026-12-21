@@ -1,0 +1,15 @@
+---
+// Closes an inner page with the way back, aligned to the grid.
+interface Props {
+  href?: string;
+}
+
+const { href = "/" } = Astro.props;
+---
+
+<nav class="page-end" aria-label="Fim da página" data-anim>
+  <a class="link link-sm" href={href}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 17h8M7 17V9"></path></svg>
+    <span>Voltar para a home</span>
+  </a>
+</nav>

@@ -1,67 +1,108 @@
 ---
 import PaginaTexto from "../components/PaginaTexto.astro";
+import DocSection from "../components/DocSection.astro";
 import { site } from "../data/site";
 ---
 
 <PaginaTexto
-  titulo="sobre"
-  tituloPagina="Sobre — Lucas Cavalheri"
-  descricao={`Trajetória, forma de trabalhar e como contratar ${site.nome}, ${site.cargoInline}: agentes de IA, automações e a infraestrutura para a IA funcionar.`}
-  resumo="Quem sou, como trabalho com IA e em que tipo de projeto costumo somar mais."
+  pageTitle="Sobre — Lucas Cavalheri"
+  description={`Trajetória, forma de trabalhar e como contratar ${site.nome}, ${site.cargoInline}: agentes de IA, automações e a infraestrutura para a IA funcionar.`}
+  title="Sobre."
+  quiet="Quem desenha, constrói e deixa a IA rodando."
 >
-  <h2>quem sou</h2>
-  <p>
-    Sou <strong>{site.nomeCompleto}</strong>, {site.cargoInline} em {site.cidade},
-    {site.estadoNome}, e trabalho de forma remota. Ajudo empresas e pessoas a usar inteligência
-    artificial de verdade: no produto, na equipe e na rotina. Não é instalar uma ferramenta e ir
-    embora. Eu desenho, construo e deixo rodando a infraestrutura de que a IA precisa.
-  </p>
-  <p>
-    Por trás disso há mais de quatro anos de engenharia de software. Hoje sou desenvolvedor full
-    stack pleno na
-    <a class="link link-text" href={site.empresaAtual.url} target="_blank" rel="noopener"
-      >{site.empresaAtual.nome}</a
-    >, onde cuido de integrações com HubSpot e ERPs, conduzo os code reviews do time e mantenho o
-    fluxo de Git da squad.
-  </p>
+  <Fragment slot="lead">Quem sou, como trabalho com IA e em que tipo de projeto costumo somar mais.</Fragment>
 
-  <h2>como trabalho</h2>
-  <p>
-    Começo entendendo onde a IA devolve tempo ou dinheiro no seu caso, e onde não vale a pena.
-    Depois proponho o caminho completo, construo em etapas curtas que você vê funcionando e
-    repasso o conhecimento para a sua equipe seguir sem depender de mim. Código, contas e
-    documentação ficam com você.
-  </p>
-  <p>
-    Agentes fazem o trabalho pesado e repetitivo, e uma pessoa decide o que importa. Cada solução
-    vem com o que a mantém de pé: integrações, avaliação de qualidade, monitoramento, custo sob
-    controle e cuidado com os dados pessoais.
-  </p>
-  <p>
-    A base técnica é <strong>TypeScript</strong> de ponta a ponta, com React e Next.js na interface
-    e <strong>Bun</strong> puro no servidor. Nas integrações, PostgreSQL, HubSpot e SAP Business One.
-    Também tenho pull requests mergeados no Laravel.
-  </p>
+  <DocSection title="Quem sou">
+    <p>
+      Sou <strong>{site.nomeCompleto}</strong>, {site.cargoInline} em {site.cidade},
+      {site.estadoNome}, e trabalho de forma remota. Ajudo empresas e pessoas a usar inteligência
+      artificial de verdade: no produto, na equipe e na rotina.
+    </p>
+    <p>
+      Não é instalar uma ferramenta e ir embora. Eu desenho, construo e deixo rodando a
+      infraestrutura de que a IA precisa.
+    </p>
+    <p>
+      Por trás disso há mais de quatro anos de engenharia de software. Hoje sou desenvolvedor full
+      stack pleno na
+      <a class="link link-text" href={site.empresaAtual.url} target="_blank" rel="noopener"
+        >{site.empresaAtual.nome}</a
+      >, onde cuido de integrações com HubSpot e ERPs, conduzo os code reviews do time e mantenho o
+      fluxo de Git da squad.
+    </p>
+  </DocSection>
 
-  <h2>bom para</h2>
-  <ul>
-    {site.bomPara.map((item) => <li>{item}</li>)}
-  </ul>
+  <DocSection title="Como trabalho">
+    <p>
+      Começo entendendo onde a IA devolve tempo ou dinheiro no seu caso, e onde não vale a pena.
+      Depois proponho o caminho completo, construo em etapas curtas que você vê funcionando e
+      repasso o conhecimento para a sua equipe seguir sem depender de mim.
+    </p>
+    <p>
+      Agentes fazem o trabalho pesado e repetitivo, e uma pessoa decide o que importa. Cada solução
+      vem com o que a mantém de pé: integrações, avaliação de qualidade, monitoramento, custo sob
+      controle e cuidado com os dados pessoais. Código, contas e documentação ficam com você.
+    </p>
+    <p>
+      A base técnica é <strong>TypeScript</strong> de ponta a ponta, com React e Next.js na interface
+      e <strong>Bun</strong> puro no servidor. Nas integrações, PostgreSQL, HubSpot e SAP Business One.
+      Também tenho pull requests mergeados no Laravel.
+    </p>
+  </DocSection>
 
-  <h2>não é comigo</h2>
-  <p>
-    Prefiro dizer o que não faço a aceitar e entregar mal. Para estes casos, o melhor que faço é
-    indicar alguém:
-  </p>
-  <ul>
-    {site.naoAtende.map((item) => <li>{item}</li>)}
-  </ul>
+  <section class="doc-band" aria-labelledby="fit-title">
+    <h2 class="heading heading-sm" id="fit-title" data-anim>
+      Onde eu somo.
+      <span class="heading-quiet">E onde prefiro indicar alguém.</span>
+    </h2>
+    <div class="fit">
+      <article class="evidence-card glass fit-card fit-card-yes" data-anim>
+        <h3 class="evidence-label">Bom para</h3>
+        <p class="evidence-text">Projetos em que IA, produto e integração andam juntos.</p>
+        <ul class="service-deliverables">
+          {site.bomPara.map((item) => <li>{item}</li>)}
+        </ul>
+      </article>
+      <article class="evidence-card glass fit-card fit-card-no" data-anim style="--stagger: 0.08s">
+        <h3 class="evidence-label">Não é comigo</h3>
+        <p class="evidence-text">Prefiro dizer o que não faço a aceitar e entregar mal. Nestes casos, indico alguém.</p>
+        <ul class="service-deliverables">
+          {site.naoAtende.map((item) => <li>{item}</li>)}
+        </ul>
+      </article>
+    </div>
+  </section>
 
-  <h2>conversar</h2>
-  <p>
-    O caminho mais rápido é <a class="link link-text" href={`mailto:${site.email}`}>{site.email}</a>
-    ou <a class="link link-text" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>. O
-    <a class="link link-text" href={site.curriculo}>currículo em PDF</a> tem o histórico completo, e
-    a página de <a class="link link-text" href="/contato">contato</a> reúne todos os canais.
-  </p>
+  <DocSection title="Conversar">
+    <p>
+      O caminho mais rápido é <a class="link link-text" href={`mailto:${site.email}`}>{site.email}</a>
+      ou <a class="link link-text" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>.
+    </p>
+    <p>
+      O <a class="link link-text" href={site.curriculo}>currículo em PDF</a> tem o histórico completo,
+      e a página de <a class="link link-text" href="/contato">contato</a> reúne todos os canais.
+    </p>
+  </DocSection>
 </PaginaTexto>
+
+<style is:global>
+  .fit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .fit-card .evidence-text {
+    max-width: 26rem;
+  }
+
+  .fit-card-yes .evidence-label::before {
+    background: var(--mint);
+  }
+
+  @media (min-width: 56rem) {
+    .fit {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

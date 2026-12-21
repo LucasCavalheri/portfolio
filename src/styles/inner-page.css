@@ -1,0 +1,310 @@
+/* Inner pages: the home's language on the same 72rem grid. A hero with the
+   two-line display title over the glow, then sections that keep their title
+   in a left column and the reading text in a 44rem right column. */
+
+.inner-page {
+  padding-block: 0;
+}
+
+/* Hero */
+.page-hero {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+  padding-top: clamp(var(--space-2xl), 8vh, var(--space-4xl));
+  padding-bottom: var(--space-3xl);
+}
+
+.page-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.page-hero-body {
+  display: grid;
+  width: 100%;
+  margin-top: var(--space-xl);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: center;
+}
+
+.page-hero-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Same recipe as the home's display title, one step smaller */
+.page-display {
+  max-width: 100%;
+  color: var(--primary);
+  font-size: clamp(2.375rem, 1rem + 4.6vw, 4.75rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.page-line {
+  display: block;
+  animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-line.heading-quiet {
+  animation-delay: 0.12s;
+}
+
+/* The line that morphs from the home keeps still: the view transition moves it */
+.page-line-static {
+  animation: none;
+}
+
+.page-lead {
+  max-width: 40rem;
+  color: var(--muted-foreground);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  text-wrap: pretty;
+  animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+  animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+}
+
+.page-hero-art {
+  width: 100%;
+  max-width: 15rem;
+}
+
+.page-hero-art .page-doodle {
+  width: 100%;
+}
+
+@media (min-width: 64rem) {
+  .page-hero-body {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    gap: var(--space-3xl);
+  }
+
+  /* Beside the lead, never under a long title */
+  .page-hero-art {
+    max-width: 22rem;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .page-hero {
+    padding-bottom: var(--space-xl);
+  }
+
+  .page-hero-art {
+    max-width: 12rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .page-actions {
+    align-self: stretch;
+  }
+
+  .page-actions .button {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Sections: title on the left, text on the right, a hairline between them */
+.doc {
+  padding-bottom: var(--space-3xl);
+}
+
+.doc-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-2xl);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 5rem;
+}
+
+.doc-title {
+  color: var(--primary);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.doc-body {
+  min-width: 0;
+}
+
+@media (min-width: 56rem) {
+  .doc-section {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: var(--space-3xl);
+  }
+
+  /* A long section keeps its title in view while the text scrolls */
+  .doc-title {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
+}
+
+/* A wide band between sections, with the home's two-line heading */
+.doc-band {
+  padding-block: var(--space-3xl);
+  border-top: 1px solid var(--border);
+}
+
+.doc-band .heading {
+  margin-bottom: var(--space-2xl);
+}
+
+/* Reading text */
+.prose {
+  display: flex;
+  max-width: 44rem;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.prose :where(p),
+.prose :where(li) {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.prose > :where(p:first-child) {
+  color: var(--foreground);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.prose :where(strong) {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.prose :where(code) {
+  color: var(--primary);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.prose :where(ul) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  list-style: none;
+}
+
+/* The home's dot: ink at half strength, not a browser disc */
+.prose :where(ul > li) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.prose ul > li::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--foreground);
+  content: "";
+  opacity: 0.55;
+  translate: 0 -0.15rem;
+}
+
+.prose :where(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.prose pre code {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+/* Term lists read like the home's stack list: one hairline per row */
+.prose :where(dl) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.prose :where(dt) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  line-height: 1.55;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.prose :where(dd) {
+  min-width: 0;
+  padding-bottom: var(--space-sm);
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  /* No column gap: the hairline runs unbroken across both cells */
+  .prose :where(dl) {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+
+  .prose :where(dt),
+  .prose :where(dd) {
+    padding-block: var(--space-sm);
+  }
+
+  .prose :where(dt) {
+    align-self: stretch;
+    align-items: flex-start;
+    padding-right: var(--space-lg);
+  }
+
+  .prose :where(dd) {
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* The way back, closing the last section */
+.page-end {
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--border);
+}

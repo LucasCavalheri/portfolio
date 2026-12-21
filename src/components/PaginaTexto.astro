@@ -1,130 +1,38 @@
 ---
-// Casca das páginas de texto: sobre, contato, privacidade e 404.
+// Shell of the text pages (about, contact, privacy, developers and 404): the
+// home's hero, then DocSection blocks on the wide grid, then the way back.
 import Layout from "../layouts/Layout.astro";
-import PageDoodle from "./illustrations/PageDoodle.astro";
+import PageHero from "./PageHero.astro";
+import PageEnd from "./PageEnd.astro";
+import type { Tecnologia } from "../data/tec";
 
 interface Props {
-  titulo: string;
-  tituloPagina: string;
-  descricao: string;
-  resumo: string;
+  /** browser tab title */
+  pageTitle: string;
+  description: string;
+  /** first line of the display title */
+  title: string;
+  /** second, quiet line of the display title */
+  quiet: string;
+  /** declares the contact icons in the sprite (the page must use every one) */
+  withContacts?: boolean;
+  technologies?: readonly Tecnologia[];
+  /** false when the hero already offers the way back */
+  withPageEnd?: boolean;
 }
 
-const { titulo, tituloPagina, descricao, resumo } = Astro.props;
-const route = Astro.url.pathname.replace(/\/$/, "") || "/";
+const { pageTitle, description, title, quiet, withContacts = false, technologies = [], withPageEnd = true } = Astro.props;
 ---
 
-<Layout title={tituloPagina} description={descricao}>
-  <main class="container pagina-texto">
-    <article class="section">
-      <PageDoodle route={route} />
-      <div class="section-head" data-anim>
-        <h1 class="section-title page-title">{titulo}<span class="dot">.</span></h1>
-      </div>
-      <p class="pagina-resumo" data-anim>{resumo}</p>
-      <div class="texto" data-anim>
-        <slot />
-      </div>
-      <a class="link link-sm" href="/" data-anim>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 17h8M7 17V9" /></svg>
-        <span>voltar para a home</span>
-      </a>
-    </article>
+<Layout title={pageTitle} description={description} comContatos={withContacts} tecnologias={technologies}>
+  <main class="inner-page pagina-texto">
+    <PageHero title={title} quiet={quiet}>
+      <slot name="lead" slot="lead" />
+      {Astro.slots.has("actions") && <slot name="actions" slot="actions" />}
+    </PageHero>
+    <div class="container-wide doc">
+      <slot />
+      {withPageEnd && <PageEnd />}
+    </div>
   </main>
 </Layout>
-
-<style is:global>
-  .pagina-texto {
-    padding-block: var(--space-3xl) var(--space-4xl);
-  }
-
-  .pagina-texto > .section {
-    gap: var(--space-lg);
-  }
-
-  .pagina-resumo {
-    max-width: 36rem;
-    color: var(--muted-foreground);
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-    line-height: 1.55;
-  }
-
-  .texto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    margin-top: var(--space-lg);
-  }
-
-  .texto :where(h2) {
-    color: var(--primary);
-    font-size: 1.375rem;
-    font-weight: 620;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-  }
-
-  .texto h2::first-letter {
-    text-transform: uppercase;
-  }
-
-  .texto :where(h2:not(:first-child)) {
-    margin-top: var(--space-xl);
-  }
-
-  .texto :where(p),
-  .texto :where(li) {
-    color: var(--muted-foreground);
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-
-  .texto :where(strong) {
-    color: var(--foreground);
-    font-weight: 600;
-  }
-
-  .texto :where(ul) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    margin: 0;
-    padding-left: var(--space-lg);
-  }
-
-  .texto :where(li) {
-    list-style: disc;
-  }
-
-  .texto li::marker {
-    color: var(--muted-foreground);
-  }
-
-  .texto :where(dl) {
-    display: grid;
-    gap: var(--space-xs) var(--space-md);
-  }
-
-  .texto :where(dt) {
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .texto :where(dd) {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: 0.9375rem;
-  }
-
-  .pagina-texto .link-sm {
-    align-self: flex-start;
-    margin-top: var(--space-xl);
-  }
-
-  @media (min-width: 40rem) {
-    .texto :where(dl) {
-      grid-template-columns: 8rem 1fr;
-    }
-  }
-</style>

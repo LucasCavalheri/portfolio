@@ -1,0 +1,18 @@
+---
+// One section of an inner page: the title on the left, the content on the right.
+interface Props {
+  title: string;
+  id?: string;
+  /** false for sections that bring their own layout instead of reading text */
+  prose?: boolean;
+}
+
+const { title, id, prose = true } = Astro.props;
+---
+
+<section class="doc-section" id={id} data-anim>
+  <h2 class="doc-title">{title}</h2>
+  <div class:list={["doc-body", { prose }]}>
+    <slot />
+  </div>
+</section>

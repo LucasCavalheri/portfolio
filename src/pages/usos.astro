@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import PageEnd from "../components/PageEnd.astro";
 import Tec from "../components/Tec.astro";
 import { tec } from "../data/tec";
 
@@ -62,79 +64,84 @@ const grupos = [
   description="Linguagens, frameworks e ferramentas que Lucas Cavalheri, engenheiro de IA aplicada e desenvolvedor full stack, usa no dia a dia."
   tecnologias={grupos.flatMap((g) => g.itens)}
 >
-  <main class="container pagina-usos">
-    <section class="section">
-      <div class="section-head" data-anim>
-        <h1 class="section-title">usos<span class="dot">.</span></h1>
-      </div>
-      <p class="pagina-resumo" data-anim>
-        Tudo que passa pelo meu dia a dia, e não só o que está em destaque na home.
-      </p>
-      <div class="rows">
+  <main class="inner-page pagina-usos">
+    <PageHero title="Usos." quiet="O que passa pelo meu dia a dia.">
+      <Fragment slot="lead">Tudo, e não só o que está em destaque na home. Cada ferramenta aparece junto do papel que ela cumpre.</Fragment>
+    </PageHero>
+
+    <div class="container-wide doc">
+      <div class="stack-list usage-list">
         {
           grupos.map((grupo, i) => (
-            <div class="row" data-anim style={`--stagger: ${i * 0.05}s`}>
-              <div class="grupo-topo">
-                <h2>{grupo.nome}</h2>
-                <div class="tec-row tec-row-end">
+            <section class="stack-row usage-row" data-anim style={`--stagger: ${i * 0.04}s`}>
+              <h2 class="usage-name">{grupo.nome}</h2>
+              <div class="usage-body">
+                <div class="tec-row">
                   {grupo.itens.map((item) => (
                     <Tec item={item} label />
                   ))}
                 </div>
+                <p class="usage-note">{grupo.nota}</p>
               </div>
-              <p class="grupo-nota">{grupo.nota}</p>
-            </div>
+            </section>
           ))
         }
       </div>
-      <a class="link link-sm" href="/#stack" data-anim>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 17h8M7 17V9" /></svg>
-        <span>voltar para a home</span>
-      </a>
-    </section>
+      <PageEnd href="/#stack" />
+    </div>
   </main>
 </Layout>
 
 <style is:global>
-  .pagina-usos {
-    padding-block: 3.5rem;
+  /* The home's stack list, one size up: here the list is the page */
+  .usage-row {
+    padding-block: var(--space-lg);
   }
 
-  .pagina-resumo {
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.625rem;
+  .usage-row:last-child {
+    border-bottom: 0;
   }
 
-  /* Nas linhas, o nome da categoria tem o mesmo peso do h3 da home */
-  .grupo-topo h2 {
+  .usage-name {
     color: var(--primary);
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
   }
 
-  .grupo-topo {
+  .usage-body {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-xs);
   }
 
-  .grupo-nota {
-    margin-top: 0.375rem;
+  .usage-row .tec {
+    font-size: 0.9375rem;
+    color: var(--foreground);
+  }
+
+  .usage-note {
+    max-width: 40rem;
     color: var(--muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-wrap: pretty;
   }
 
-  @media (max-width: 30rem) {
-    .grupo-topo {
-      flex-direction: column;
-      gap: 0.25rem;
+  @media (min-width: 30rem) {
+    .usage-row {
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+      align-items: baseline;
     }
   }
 
-  .link-sm {
-    align-self: flex-start;
+  @media (min-width: 56rem) {
+    .usage-row {
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+      column-gap: var(--space-3xl);
+      padding-block: var(--space-xl);
+    }
   }
 </style>

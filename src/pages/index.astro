@@ -348,27 +348,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
     text-wrap: balance;
   }
 
-  .heading {
-    max-width: 26ch;
-    color: var(--primary);
-    font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.5rem);
-    font-weight: 620;
-    letter-spacing: -0.045em;
-    line-height: 1.02;
-    text-wrap: balance;
-  }
-
-  .heading-quiet {
-    display: block;
-    color: var(--muted-foreground);
-  }
-
-  .heading-sm {
-    max-width: none;
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
-    letter-spacing: -0.04em;
-  }
-
   /* Opening */
   .hero {
     position: relative;
@@ -376,20 +355,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
     isolation: isolate;
     padding-top: clamp(var(--space-2xl), 8vh, var(--space-4xl));
     padding-bottom: var(--space-3xl);
-  }
-
-  .hero-glow {
-    position: absolute;
-    z-index: -1;
-    top: -12rem;
-    left: 50%;
-    width: min(70rem, 140vw);
-    height: 46rem;
-    background:
-      radial-gradient(closest-side at 30% 45%, var(--glow), transparent),
-      radial-gradient(closest-side at 72% 60%, color-mix(in oklab, var(--glow) 60%, transparent), transparent);
-    pointer-events: none;
-    translate: -50% 0;
   }
 
   .hero-inner {
@@ -720,35 +685,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
     line-height: 1.6;
   }
 
-  .service-deliverables {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    padding-top: var(--space-lg);
-    border-top: 1px solid var(--border);
-    list-style: none;
-  }
-
-  .service-deliverables li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-sm);
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    line-height: 1.45;
-  }
-
-  .service-deliverables li::before {
-    width: 0.375rem;
-    height: 0.375rem;
-    flex-shrink: 0;
-    border-radius: var(--radius-pill);
-    background: var(--foreground);
-    content: "";
-    opacity: 0.55;
-    translate: 0 -0.125rem;
-  }
-
   @media (min-width: 48rem) {
     .bento {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -948,25 +884,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
   }
 
   /* Work */
-  .evidence-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    color: var(--foreground);
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: -0.005em;
-  }
-
-  .evidence-label::before {
-    width: 0.625rem;
-    height: 0.625rem;
-    border: 1.5px solid var(--foreground);
-    border-radius: var(--radius-pill);
-    background: var(--peach);
-    content: "";
-  }
-
   #open-source .evidence-label::before {
     background: var(--lilac);
   }
@@ -981,22 +898,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
   @media (min-width: 56rem) {
     .evidence {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .evidence-card {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: var(--space-lg);
-    padding: var(--space-xl);
-    border-radius: var(--radius-lg);
-    scroll-margin-top: 6rem;
-  }
-
-  @media (min-width: 64rem) {
-    .evidence-card {
-      padding: 2.5rem;
     }
   }
 
@@ -1057,41 +958,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
   .evidence-link {
     align-self: flex-start;
     margin-top: auto;
-  }
-
-  /* Technical base: one quiet list */
-  .stack-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .stack-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-xs);
-    padding-block: var(--space-md);
-    border-top: 1px solid var(--border);
-  }
-
-  .stack-row:last-child {
-    border-bottom: 1px solid var(--border);
-  }
-
-  .stack-row dt {
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .stack-row .tec-row {
-    margin: 0;
-  }
-
-  @media (min-width: 30rem) {
-    .stack-row {
-      grid-template-columns: 9rem 1fr;
-      align-items: center;
-    }
   }
 
   .repo-chips {
@@ -1289,17 +1155,6 @@ const technologiesShown = homeContributions.map((group) => group.tec);
     gap: var(--space-xs);
     min-height: 2rem;
     color: var(--foreground);
-  }
-
-  .contact-icon {
-    width: 1.0625rem;
-    height: 1.0625rem;
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.6;
   }
 
   @media (min-width: 48rem) {

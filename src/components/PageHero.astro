@@ -1,0 +1,39 @@
+---
+// Opening of every inner page, in the home's language: the glow, a two-line
+// display title (the second line quiet), a lead, optional pill actions and the
+// page's hand-drawn doodle on the right.
+import PageDoodle from "./illustrations/PageDoodle.astro";
+import "../styles/inner-page.css";
+
+interface Props {
+  title: string;
+  quiet: string;
+  /** view-transition-name of the first line, when it morphs from the home */
+  transitionName?: string;
+}
+
+const { title, quiet, transitionName } = Astro.props;
+const route = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<section class="page-hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container-wide page-hero-inner">
+    <h1 class="page-display">
+      <span
+        class:list={["page-line", { "page-line-static": transitionName }]}
+        style={transitionName ? `view-transition-name: ${transitionName}` : undefined}>{title}</span
+      >
+      <span class="page-line heading-quiet">{quiet}</span>
+    </h1>
+    <div class="page-hero-body">
+      <div class="page-hero-copy">
+        <p class="page-lead"><slot name="lead" /></p>
+        {Astro.slots.has("actions") && <div class="page-actions"><slot name="actions" /></div>}
+      </div>
+      <div class="page-hero-art">
+        <PageDoodle route={route} />
+      </div>
+    </div>
+  </div>
+</section>

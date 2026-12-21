@@ -8,8 +8,26 @@ interface Props {
 }
 
 const { route } = Astro.props;
-const variant =
-  route === "/sobre" ? "about" : route === "/contato" ? "contact" : route === "/404" ? "lost" : route === "/privacidade" ? "privacy" : "build";
+const variants: Record<string, string> = {
+  "/sobre": "about",
+  "/contato": "contact",
+  "/404": "lost",
+  "/privacidade": "privacy",
+  "/usos": "layers",
+  "/identidade": "palette",
+  "/desenvolvedores": "terminal",
+};
+const variant = variants[route] ?? "build";
+// Never more than two pastels in one picture: the orb picks up the one in use
+const orbFills: Record<string, string> = {
+  contact: "peach",
+  lost: "sky",
+  privacy: "mint",
+  layers: "sky",
+  palette: "mint",
+  terminal: "sky",
+};
+const orbFill = orbFills[variant] ?? "lilac";
 
 const orb = blob(70, 52, 38, { seed: 501, wobble: 0.22 });
 const ground = sketchLine([[8, 86], [90, 84], [172, 86]], { seed: 502, jitter: 0.8 });
@@ -25,10 +43,26 @@ const lockShackle = sketchLine([[108, 46], [108, 32], [120, 24], [132, 32], [132
 const bracketLeft = sketchLine([[112, 34], [100, 50], [112, 66]], { seed: 512, jitter: 0.5, steps: 1 });
 const bracketRight = sketchLine([[136, 34], [148, 50], [136, 66]], { seed: 513, jitter: 0.5, steps: 1 });
 const keyhole = sketchCircle(120, 60, 4, { seed: 514, overshoot: 0.3 });
+// usos: a stack of three slabs
+const slabTop = sketchRect(100, 30, 52, 13, { seed: 530, radius: 4, jitter: 0.8 });
+const slabMiddle = sketchRect(94, 47, 64, 13, { seed: 531, radius: 4, jitter: 0.8 });
+const slabBottom = sketchRect(88, 64, 76, 13, { seed: 532, radius: 4, jitter: 0.8 });
+// identidade: a painter's palette with two paints
+const palette = blob(126, 52, 28, { seed: 540, wobble: 0.16, squash: 0.72, rotate: 0.3 });
+const paintPeach = sketchCircle(112, 46, 5.5, { seed: 541, overshoot: 0.3 });
+const paintMint = sketchCircle(128, 40, 5.5, { seed: 542, overshoot: 0.3 });
+const paintInk = sketchCircle(142, 50, 4.5, { seed: 543, overshoot: 0.3 });
+const thumbHole = sketchCircle(128, 62, 4, { seed: 544, overshoot: 0.3 });
+// desenvolvedores: a terminal window with a prompt
+const terminal = sketchRect(90, 26, 70, 52, { seed: 550, radius: 6, jitter: 1 });
+const terminalFill = sketchRect(90, 26, 70, 52, { seed: 551, radius: 6, jitter: 1.4 });
+const terminalBar = sketchLine([[91, 38], [125, 37.5], [159, 38]], { seed: 552, jitter: 0.4 });
+const prompt = sketchLine([[100, 50], [107, 55], [100, 60]], { seed: 553, jitter: 0.4, steps: 1 });
+const promptLine = sketchLine([[112, 62], [126, 62]], { seed: 554, jitter: 0.4, steps: 1 });
 ---
 
 <svg class="illo page-doodle" viewBox="0 0 180 96" aria-hidden="true" data-illustration>
-  <path class={`orb fill-${variant === "contact" ? "peach" : variant === "lost" ? "sky" : variant === "privacy" ? "mint" : "lilac"}`} d={orb}></path>
+  <path class={`orb fill-${orbFill}`} d={orb}></path>
   <path class="ink ink-thin draw" d={ground} pathLength="1"></path>
   <g class="doodle-critter">
     <Critter x={52} y={64} scale={1} fill={variant === "about" ? "butter" : "card"} seed={520} look={variant === "lost" ? -1 : 1} antenna={variant !== "about"} />
@@ -73,6 +107,43 @@ const keyhole = sketchCircle(120, 60, 4, { seed: 514, overshoot: 0.3 });
         <path class="print fill-butter" d={lockFill} transform="translate(3 3)"></path>
         <path class="ink draw" d={lockBody} pathLength="1" style="--d: 0.5s"></path>
         <path class="ink ink-thin" d={keyhole}></path>
+      </g>
+    )
+  }
+  {
+    variant === "layers" && (
+      <g class="doodle-float">
+        <path class="print fill-sky" d={slabBottom} transform="translate(3 3)"></path>
+        <path class="ink draw" d={slabBottom} pathLength="1" style="--d: 0.3s"></path>
+        <path class="print fill-card" d={slabMiddle} transform="translate(3 3)"></path>
+        <path class="ink draw" d={slabMiddle} pathLength="1" style="--d: 0.45s"></path>
+        <path class="print fill-butter" d={slabTop} transform="translate(3 3)"></path>
+        <path class="ink draw" d={slabTop} pathLength="1" style="--d: 0.6s"></path>
+      </g>
+    )
+  }
+  {
+    variant === "palette" && (
+      <g class="doodle-float">
+        <path class="print fill-card" d={palette} transform="translate(3 3)"></path>
+        <path class="ink draw" d={palette} pathLength="1" style="--d: 0.3s"></path>
+        <path class="print fill-peach" d={paintPeach} transform="translate(1.5 1.5)"></path>
+        <path class="ink ink-thin draw" d={paintPeach} pathLength="1" style="--d: 0.6s"></path>
+        <path class="print fill-mint" d={paintMint} transform="translate(1.5 1.5)"></path>
+        <path class="ink ink-thin draw" d={paintMint} pathLength="1" style="--d: 0.7s"></path>
+        <path class="print fill-ink" d={paintInk}></path>
+        <path class="ink ink-thin" d={thumbHole}></path>
+      </g>
+    )
+  }
+  {
+    variant === "terminal" && (
+      <g class="doodle-float">
+        <path class="print fill-card" d={terminalFill} transform="translate(3 3)"></path>
+        <path class="ink draw" d={terminal} pathLength="1" style="--d: 0.3s"></path>
+        <path class="ink ink-thin draw" d={terminalBar} pathLength="1" style="--d: 0.6s"></path>
+        <path class="ink draw" d={prompt} pathLength="1" style="--d: 0.8s"></path>
+        <path class="ink draw" d={promptLine} pathLength="1" style="--d: 0.95s"></path>
       </g>
     )
   }
