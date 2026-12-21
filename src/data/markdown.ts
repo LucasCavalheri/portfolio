@@ -134,7 +134,7 @@ ${principles.map((p) => `- **${p.title}:** ${p.description}`).join("\n")}
 
 ## Base técnica
 
-Uso TypeScript, React, Next.js e Node.js no dia a dia. Também trabalho com Ruby on Rails e Laravel.
+Uso TypeScript, React, Next.js e Bun puro no dia a dia, com PostgreSQL, HubSpot e SAP Business One nas integrações.
 
 ## Open source
 

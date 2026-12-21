@@ -90,7 +90,7 @@ export const experiencias = [
     periodo: "2024 — hoje",
     evidencia:
       "Integrações com HubSpot e ERP, APIs e painéis internos. Conduzo os code reviews e o fluxo de Git da squad.",
-    tec: [tec.javascript, tec.typescript, tec.react, tec.next, tec.node, tec.postgres],
+    tec: [tec.typescript, tec.react, tec.next, tec.bun, tec.postgres, tec.hubspot, tec.sap],
   },
   {
     cargo: "Desenvolvedor Web Full Stack Júnior, Grupo Polgo",
@@ -108,14 +108,16 @@ export const experiencias = [
     url: "https://github.com/LucasCavalheri",
     periodo: "2022 — hoje",
     evidencia: "Agentes, automações e a infraestrutura de IA para pessoas e negócios, do diagnóstico ao que fica rodando.",
-    tec: [tec.javascript, tec.typescript, tec.react, tec.next, tec.vue, tec.node, tec.postgres],
+    tec: [tec.typescript, tec.react, tec.next, tec.bun, tec.claude],
   },
 ];
 
 // Home fica com o essencial; /usos tem a lista completa.
 export const stack = [
   { nome: "IA", itens: [tec.claude, tec.claudeCode, tec.chatgpt, tec.codex] },
-  { nome: "Linguagens", itens: [tec.javascript, tec.typescript] },
-  { nome: "Front-end", itens: [tec.react, tec.next, tec.vue, tec.tailwind] },
-  { nome: "Back-end", itens: [tec.node, tec.bun, tec.rails, tec.laravel] },
+  { nome: "Linguagem", itens: [tec.typescript] },
+  { nome: "Front-end", itens: [tec.react, tec.next] },
+  { nome: "Back-end", itens: [tec.bun] },
+  { nome: "Dados", itens: [tec.postgres] },
+  { nome: "Integrações", itens: [tec.hubspot, tec.sap] },
   ];

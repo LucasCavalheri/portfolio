@@ -11,18 +11,29 @@ const paths = [
 
 describe("enxugarPath", () => {
   it("mantém comandos e valores de todos os ícones, com desvio de no máximo 0,005", () => {
+    // one assertion at the end: an expect per value made this test brush the timeout
     let pior = 0;
+    const mismatches: string[] = [];
     for (const d of paths) {
       const original = lerPath(d);
       const enxuto = lerPath(enxugarPath(d));
-      expect(enxuto.map((s) => s.comando)).toEqual(original.map((s) => s.comando));
+      const sameShape =
+        enxuto.length === original.length &&
+        original.every(
+          (segmento, i) =>
+            enxuto[i].comando === segmento.comando && enxuto[i].valores.length === segmento.valores.length
+        );
+      if (!sameShape) {
+        mismatches.push(d.slice(0, 40));
+        continue;
+      }
       original.forEach((segmento, i) => {
-        expect(enxuto[i].valores.length).toBe(segmento.valores.length);
         segmento.valores.forEach((v, k) => {
           pior = Math.max(pior, Math.abs(v - enxuto[i].valores[k]));
         });
       });
     }
+    expect(mismatches).toEqual([]);
     expect(paths.length).toBeGreaterThan(3000);
     expect(pior).toBeLessThanOrEqual(0.005 + 1e-9);
   });
